@@ -46,10 +46,9 @@
 > 持续跟踪最新**开源融合模型**、**自研融合算法**、**融合基准**与**工具箱更新**——与[项目主页](https://www.inclusion-ai.org/Uni-merge/#releases)同步。
 
 ### `2026-12`
-- **📦 稀疏 MoE 与 GGUF** — 发布 **[Uni-Merge-Qwen4-35B-A3B-General-10in1](#qwen4-moe-10in1)**（首个 **256 专家稀疏 MoE 全参 + LoRA 混合融合**十合一 VLM，100% Apache-2.0：`All-19` `75.13→77.64` **+2.51**、`SecEval` **+17.40**、`C-Eval` **+16.27**、`CTI-MCQ` **+11.40**、`IFEval` **+5.36**、`MATH-500` **+3.40**、`HumanEval+` **+3.05**、`LiveCodeBench` **+2.86**、`BFCL-v3` **+2.02**、`TVGBench-Halo` **+1.59**），并同步在 **Qwen4-35B-A3B / Qwen3.5-4B / Qwen3.5-0.8B** 同仓 `gguf/` 子目录下内置官方 **`imatrix` + 敏感层保护 GGUF**（精简双档 `Q8_0` + `Q4_K_M` + 无损 `mmproj-F16` + `SHA256SUMS` 与严格留出集 PPL 实测验证）。([🤗 HF 合集](https://huggingface.co/collections/inclusionAI/uni-merge))
-- **📦 Models（融合模型）** — 发布 **[Domain-Mix 16-in-1](#domain-mix-16in1)**（`0.8B/2B/4B/9B`，9B `MATH-500` `51.2→81.0` **+29.8**、`GSM8K` `69.8→95.4` **+25.6**、`EmbSpatial` `70.4→81.6` **+11.2**、`ScreenSpot-Pro` `41.8→46.9` **+5.1**；**0.8B** `MMLU` `3.9→52.8` **+49.0**、`GSM8K` `0.0→49.0` **+49.0**、`MATH-500` `0.0→30.6` **+30.6**）与 **[General-10in1](#general-10in1)**（`0.8B/2B/4B/9B`，9B `MATH-500` `51.2→87.4` **+36.2**、`LiveCodeBench` `26.9→48.6` **+21.7**；2B `GSM8K` `20.7→79.8` **+59.1**；**0.8B** `GSM8K` `0.0→46.1` **+46.1**、`ARC-C` `43.4→72.3` **+28.8**）。([🤗 HF 合集](https://huggingface.co/collections/inclusionAI/uni-merge))
-- **🔬 Methods（自研算法）** — 开源自研旗舰 **[CalibFlow](#methods)**（通用锚点 `λ_gen` + 两轮平滑 IRLS）、轻量单轮 **[CADS-Flow](#methods)**（仅需专家校准数据的双子空间谱流）与 **[ModuleFit](#methods)**（分层模块激活拟合，赋能 Domain-Mix 2B）。（[CalibFlow 技术报告 · arXiv:2612.38977](https://arxiv.org/abs/2612.38977) · [PDF](https://arxiv.org/pdf/2612.38977) · ModuleFit 论文即将公开）
-- **🧰 Toolkit & Agent（工具箱）** — 发布 **Uni-merge 工具箱**（集成 **17 种基线**）与 **[Auto-Merge Agent](#agent-auto-merge)**（[`SKILL.md`](skills/unimerge-auto-merge/SKILL.md) + 9 大领域无答案校准集自动构建）。
+- **📦 Models（融合模型）** — 发布 **[Uni-Merge-Qwen4-35B-A3B-General-10in1](#qwen4-moe-10in1)**（首个 **256 专家稀疏 MoE 全参 + LoRA 混合融合**十合一 VLM，100% Apache-2.0：`All-19` `75.13→77.64` **+2.51**、`SecEval` **+17.40**、`C-Eval` **+16.27**、`CTI-MCQ` **+11.40**、`IFEval` **+5.36**、`MATH-500` **+3.40**、`HumanEval+` **+3.05**、`LiveCodeBench` **+2.86**、`BFCL-MT` **+2.63**、`BFCL-v3` **+2.02**、`TVGBench-Halo` **+1.59**），并在 **Qwen4-35B-A3B / Qwen3.5-4B / Qwen3.5-0.8B** 同仓 `gguf/` 子目录内置官方 **`imatrix` + 敏感层保护 GGUF**（`Q8_0` + `Q4_K_M` + 无损 `mmproj-F16`）；同期发布 **[Domain-Mix 16-in-1](#domain-mix-16in1)**（`0.8B/2B/4B/9B`，9B `MATH-500` `51.2→81.0` **+29.8**、`GSM8K` `69.8→95.4` **+25.6**、`EmbSpatial` `70.4→81.6` **+11.2**；**0.8B** `MMLU` `3.9→52.8` **+49.0**）与 **[General-10in1](#general-10in1)**（`0.8B/2B/4B/9B`，9B `MATH-500` `51.2→87.4` **+36.2**、`LiveCodeBench` `26.9→48.6` **+21.7**；2B `GSM8K` `20.7→79.8` **+59.1**）。([🤗 HF 合集](https://huggingface.co/collections/inclusionAI/uni-merge))
+- **🔬 Methods（自研算法）** — 开源自研旗舰 **[CalibFlow](#methods)**（通用锚点 `λ_gen` + 两轮平滑 IRLS + 面向稀疏 MoE 的 Base-Anchored Zero-Init 与相对范数信任域 **TR-CalibFlow**）、轻量单轮 **[CADS-Flow](#methods)**（仅需专家校准数据的双子空间谱流）与 **[ModuleFit](#methods)**（分层模块激活拟合，赋能 Domain-Mix 2B 与 0.8B）。（[CalibFlow 技术报告 · arXiv:2612.38977](https://arxiv.org/abs/2612.38977) · [PDF](https://arxiv.org/pdf/2612.38977) · ModuleFit 论文即将公开）
+- **🧰 Toolkit & Agent（工具箱）** — 全面升级 **Uni-merge 工具箱**（**17 种基线**），正式新增 **6 大 Qwen 稀疏 MoE 架构通用适配**（`qwen4_moe`、`qwen4_exp`、`qwen3_5_moe`、`qwen3_vl_moe`、`qwen3_moe`、`qwen2_moe`，支持 3D 融合专家切片校准、Active-Only 按层参与、Router/PLE/视觉层保护，配套 `configs/{qwen4-moe,qwen4-exp,qwen35-moe,qwen-moe}` 开箱预设）、**零拷贝全参 + PEFT LoRA 混合融合**（[`lora.py`](core/checkpoint_audit/lora.py)，含 3D MoE `ParamWrapper` LoRA）、**无损流式稀疏 Delta 管线**（[`extract_sparse_delta.py`](scripts/extract_sparse_delta.py) + [`sparse_delta.py`](core/checkpoint_audit/sparse_delta.py)，支持百 B 级 MoE 专家 `60×+` 无损存储压缩，已过 207 项单测）以及 **[Auto-Merge Agent](#agent-auto-merge)**（[`SKILL.md`](skills/unimerge-auto-merge/SKILL.md) + 9 大领域无答案校准集自动构建）。
 - **🧪 融合基准** — 开源 **[MergeBench-VL](https://huggingface.co/inclusionAI/MergeBench-VL)**（Apache-2.0）：面向多模态模型融合研究的标准化 **12 专家双家族基准**（**`Qwen3.5-9B`** 与 **`Gemma-4-12B-IT`** 均已上线 · 覆盖 `Grounding / Chart / VQA / OCR / GUI / Embodied` 6 大领域），配套**各专家专属验证/校准数据集**（`validation_dataset/`：含 `1k/` 基座错专家对、`3k/` 随机校准池、`qwen_expert_responses_256/` 与 31,771 张共享图像）及 **25 项可复现评测基线**（18 领域 + 7 通用）。
 
 <a id="models"></a>
@@ -214,8 +213,9 @@
 <a id="methods"></a>
 ## 🧰 Merge Toolkit
 
-- **17 种融合方法** — 通过统一命令行调用 PMB、SMB 和 EMPP 三个后端的 CalibFlow、CADS-Flow、ModuleFit 等方法。
-- **LLM 与 MLLM 联合融合** — 同时融合纯文本与多模态专家，避免纯文本专家更新视觉层。
+- **17 种融合方法** — 通过统一命令行调用 PMB、SMB 和 EMPP 三个后端的 CalibFlow（含面向 MoE 的 Base-Anchored Zero-Init 与信任域 TR-CalibFlow）、CADS-Flow、ModuleFit 等 17 种方法。
+- **稠密与稀疏 MoE 的 LLM / MLLM 联合融合** — 同时支持稠密模型（`Qwen3.5`、`Gemma-4` 等）与 **6 大 Qwen 稀疏 MoE 家族**（`qwen4_moe`、`qwen4_exp`、`qwen3_5_moe`、`qwen3_vl_moe`、`qwen3_moe`、`qwen2_moe`），内置 3D 融合专家切片校准、Active-Only 按层参与、Router/PLE/视觉层保护与纯文本专家视觉隔离。
+- **零拷贝全参 + LoRA 混合融合与无损 SparseDelta** — 支持在同一融合池中无缝混用全参 BF16 权重、PEFT LoRA / 3D MoE `ParamWrapper` 适配器（[`lora.py`](core/checkpoint_audit/lora.py)）以及无损流式稀疏 Delta（[`extract_sparse_delta.py`](scripts/extract_sparse_delta.py)、[`sparse_delta.py`](core/checkpoint_audit/sparse_delta.py)），无需把展开后的百 GB 中间权重落盘。
 - **Auto-Merge Agent** — 自动查找专家、核查许可证、准备无答案校准数据（CADS-Flow 和 CalibFlow 每位专家 16–256 条）并生成融合计划。
 
 ### 支持的 17 种融合方法
@@ -258,20 +258,26 @@ Uni-merge/
 |-- configs/
 |   |-- launcher.json         # 默认随机种子与校准预算配置
 |   |-- with-vision/          # 17 套全模态参数范围预设
-|   `-- without-vision/       # 17 套纯语言参数范围预设
+|   |-- without-vision/       # 17 套纯语言参数范围预设
+|   |-- qwen4-moe/            # Qwen4-35B-A3B 稀疏 MoE 参数范围与专家清单
+|   |-- qwen4-exp/            # Qwen3.8-Flash-Next (125B+) 稀疏 MoE 参数范围预设
+|   |-- qwen35-moe/           # Qwen3.5-MoE 参数范围预设
+|   `-- qwen-moe/             # 通用 Qwen3-MoE / Qwen3-VL-MoE / Qwen2-MoE 预设
 |-- core/
 |   |-- baseline.py           # 请求规划与后端调度
-|   |-- parameter_scope.py    # 声明式参数张量选择器
-|   `-- checkpoint_audit/     # Safetensors 与分词器严格审计
+|   |-- parameter_scope.py    # 声明式参数张量选择器（含 3D MoE 与 Router 保护）
+|   |-- resource_probe.py     # GPU/显存与内存预估（适配稠密与 MoE PLE 表）
+|   `-- checkpoint_audit/     # Safetensors、虚拟 PEFT LoRA、SparseDelta 与分词器审计
 |-- docs/
 |   |-- CALIBRATION_DATA.md   # 9 大领域公开校准集与私域数据准备指南
 |   `-- index.html            # 中英双语项目主页与开源专家雷达
 |-- scripts/
 |   |-- prepare_calib.py      # 9 大领域无答案校准集自动构建与校验工具
+|   |-- extract_sparse_delta.py # 百 B 级 MoE 无损流式稀疏 Delta 提取脚本
 |   |-- auto_merge.py         # 专家发现、协议审计、融合规划与执行器
 |   |-- merge.py              # 统一融合命令行入口
 |   |-- check_dependencies.py # 仓库结构与运行时依赖自检
-|   `-- run_tests.py          # 统一单测入口
+|   `-- run_tests.py          # 统一单测入口（207 项测试，含 MoE/LoRA/SparseDelta）
 |-- skills/unimerge-auto-merge/SKILL.md  # 通用便携 Agent 技能
 |-- tests/                    # 接口、求解器与生态集成测试
 |-- README.md                 # 英文说明文档
