@@ -21,7 +21,7 @@
   <a href="#methods"><img src="https://img.shields.io/badge/Merge%20Toolkit-17%20Baselines-4f46e5?style=flat-square&logo=pytorch&logoColor=white" alt="Merge Toolkit · 17 Baselines"></a>
   <a href="https://arxiv.org/abs/2612.38977"><img src="https://img.shields.io/badge/Paper-arXiv%3A2612.38977-b91c1c?style=flat-square&logo=arxiv&logoColor=white" alt="CalibFlow 技术报告 · arXiv:2612.38977"></a>
   <a href="https://huggingface.co/inclusionAI/MergeBench-VL"><img src="https://img.shields.io/badge/Benchmark-MergeBench--VL-0f766e?style=flat-square&logo=huggingface&logoColor=white" alt="融合基准 · MergeBench-VL"></a>
-  <a href="https://huggingface.co/collections/inclusionAI/uni-merge"><img src="https://img.shields.io/badge/HuggingFace-8%20Checkpoints-fbbf24?style=flat-square&logo=huggingface&logoColor=111827" alt="HuggingFace 模型合集"></a>
+  <a href="https://huggingface.co/collections/inclusionAI/uni-merge"><img src="https://img.shields.io/badge/HuggingFace-9%20Models%20%2B%205%20GGUFs-fbbf24?style=flat-square&logo=huggingface&logoColor=111827" alt="HuggingFace 模型合集"></a>
   <a href="#agent-auto-merge"><img src="https://img.shields.io/badge/Agent-Auto--Merge%20Skill-0ea5e9?style=flat-square" alt="Agent 一键融合技能"></a>
   <a href="mailto:yanhong.sjtu@gmail.com"><img src="https://img.shields.io/badge/Contact-yanhong.sjtu%40gmail.com-0d9488?style=flat-square&logo=gmail&logoColor=white" alt="联系作者 · Yan Hong"></a>
 </p>
@@ -46,6 +46,7 @@
 > 持续跟踪最新**开源融合模型**、**自研融合算法**、**融合基准**与**工具箱更新**——与[项目主页](https://www.inclusion-ai.org/Uni-merge/#releases)同步。
 
 ### `2026-12`
+- **📦 稀疏 MoE 与 GGUF** — 发布 **[Uni-Merge-Qwen4-35B-A3B-General-10in1](#qwen4-moe-10in1)**（首个 **256 专家稀疏 MoE 全参 + LoRA 混合融合**十合一 VLM，100% Apache-2.0：`All-19` `75.13→77.64` **+2.51**、`SecEval` **+17.40**、`C-Eval` **+16.27**、`CTI-MCQ` **+11.40**、`IFEval` **+5.36**、`MATH-500` **+3.40**、`HumanEval+` **+3.05**、`LiveCodeBench` **+2.86**、`BFCL-v3` **+2.02**、`TVGBench-Halo` **+1.59**），并同步发布 **Qwen4-35B-A3B / Qwen3.5-4B / Qwen3.5-0.8B** 官方 **`imatrix` + 敏感层保护 GGUF**（统一精简双档 `Q8_0` + `Q4_K_M` + 无损 `mmproj-F16` + `SHA256SUMS` 与严格留出集 PPL 实测验证）。([🤗 HF 合集](https://huggingface.co/collections/inclusionAI/uni-merge))
 - **📦 Models（融合模型）** — 发布 **[Domain-Mix 16-in-1](#domain-mix-16in1)**（`0.8B/2B/4B/9B`，9B `MATH-500` `51.2→81.0` **+29.8**、`GSM8K` `69.8→95.4` **+25.6**、`EmbSpatial` `70.4→81.6` **+11.2**、`ScreenSpot-Pro` `41.8→46.9` **+5.1**；**0.8B** `MMLU` `3.9→52.8` **+49.0**、`GSM8K` `0.0→49.0` **+49.0**、`MATH-500` `0.0→30.6` **+30.6**）与 **[General-10in1](#general-10in1)**（`0.8B/2B/4B/9B`，9B `MATH-500` `51.2→87.4` **+36.2**、`LiveCodeBench` `26.9→48.6` **+21.7**；2B `GSM8K` `20.7→79.8` **+59.1**；**0.8B** `GSM8K` `0.0→46.1` **+46.1**、`ARC-C` `43.4→72.3` **+28.8**）。([🤗 HF 合集](https://huggingface.co/collections/inclusionAI/uni-merge))
 - **🔬 Methods（自研算法）** — 开源自研旗舰 **[CalibFlow](#methods)**（通用锚点 `λ_gen` + 两轮平滑 IRLS）、轻量单轮 **[CADS-Flow](#methods)**（仅需专家校准数据的双子空间谱流）与 **[ModuleFit](#methods)**（分层模块激活拟合，赋能 Domain-Mix 2B）。（[CalibFlow 技术报告 · arXiv:2612.38977](https://arxiv.org/abs/2612.38977) · [PDF](https://arxiv.org/pdf/2612.38977) · ModuleFit 论文即将公开）
 - **🧰 Toolkit & Agent（工具箱）** — 发布 **Uni-merge 工具箱**（集成 **17 种基线**）与 **[Auto-Merge Agent](#agent-auto-merge)**（[`SKILL.md`](skills/unimerge-auto-merge/SKILL.md) + 9 大领域无答案校准集自动构建）。
@@ -57,6 +58,36 @@
 > [!TIP]
 > **两个系列如何选择？** 如需覆盖最广的通用 + 垂直场景（10 通用 + 6 医疗/电商/具身空间/多语言专家），选 **[Domain-Mix 16-in-1](#domain-mix-16in1)**；如需极致通用与深度推理，选 **[General-10in1](#general-10in1)**。
 > 下表与[项目主页](https://www.inclusion-ai.org/Uni-merge/#models)保持一致：按类别展示相对官方基座的**平均涨点（`+Δ`）**与代表 Benchmark 跃迁；完整按类别逐项涨分明细（`类别 | Benchmark | Base | UniMerge | Δ`）详见各 [HuggingFace 模型卡](https://huggingface.co/collections/inclusionAI/uni-merge) 与项目主页交互浏览器。
+
+<a id="qwen4-moe-10in1"></a>
+### ⚡ UniMerge Qwen4-MoE 10-in-1 系列（稀疏 MoE 混合旗舰 · 3 全参 + 7 LoRA · Apache-2.0）
+
+<table>
+  <thead>
+    <tr>
+      <th rowspan="2" align="left">模型</th>
+      <th rowspan="2" align="center">平均涨点<br><sub>（vs Base）</sub></th>
+      <th align="center">通用 Benchmark</th>
+      <th colspan="3" align="center">专家 Benchmark</th>
+    </tr>
+    <tr>
+      <th align="center">General-9（6 项涨分）</th>
+      <th align="center">LLM 专家</th>
+      <th align="center">MLLM 专家</th>
+      <th align="center">深度思考推理</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td align="left"><a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen4-35B-A3B-General-10in1"><strong>UniMerge Qwen4-35B-A3B</strong></a> · <a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen4-35B-A3B-General-10in1-GGUF">GGUF</a><br><sub>Qwen4-35B-A3B · 3 全参 + 7 LoRA · Base-Anchored CalibFlow</sub></td>
+      <td align="center"><strong>+4.7</strong><br><sub>14 项涨分（All-19 +2.5）</sub></td>
+      <td align="center"><strong>+4.0</strong><br><sub>C-Eval 59.8→76.1, IFEval +5.4, MMMU +1.0</sub></td>
+      <td align="center"><strong>+6.9</strong><br><sub>SecEval 60.6→78.0, CTI-MCQ +11.4, HE+ +3.1, BFCL +2.0</sub></td>
+      <td align="center"><strong>+1.6</strong><br><sub>TVGBench-Halo 34.6→36.2</sub></td>
+      <td align="center"><strong>+3.1</strong><br><sub>MATH-500 79.6→83.0, LiveCode +2.9</sub></td>
+    </tr>
+  </tbody>
+</table>
 
 <a id="domain-mix-16in1"></a>
 ### 🚀 UniMerge Domain-Mix 16-in-1 系列（旗舰 · 通用 + 垂类）
@@ -90,7 +121,7 @@
       <td align="center"><strong>+20.6</strong><br><sub>MATH-500 51.2→81.0</sub></td>
     </tr>
     <tr>
-      <td align="left"><a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-4B-DomainMix-16in1"><strong>UniMerge 4B</strong></a><br><sub>Qwen3.5-4B</sub></td>
+      <td align="left"><a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-4B-DomainMix-16in1"><strong>UniMerge 4B</strong></a> · <a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-4B-DomainMix-16in1-GGUF">GGUF</a><br><sub>Qwen3.5-4B</sub></td>
       <td align="center"><strong>+8.0</strong><br><sub>22 项涨分</sub></td>
       <td align="center"><strong>+6.9</strong><br><sub>MMMU 40.4→56.3</sub></td>
       <td align="center"><strong>+18.1</strong><br><sub>MMLU 57.0→83.0</sub></td>
@@ -110,7 +141,7 @@
       <td align="center"><strong>+24.8</strong><br><sub>MATH-500 12.0→57.8</sub></td>
     </tr>
     <tr>
-      <td align="left"><a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-0.8B-DomainMix-16in1"><strong>UniMerge 0.8B</strong></a><br><sub>Qwen3.5-0.8B</sub></td>
+      <td align="left"><a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-0.8B-DomainMix-16in1"><strong>UniMerge 0.8B</strong></a> · <a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-0.8B-DomainMix-16in1-GGUF">GGUF</a><br><sub>Qwen3.5-0.8B</sub></td>
       <td align="center"><strong>+12.1</strong><br><sub>20 项涨分</sub></td>
       <td align="center"><strong>+10.5</strong><br><sub>ARC-C 43.4→66.3, IFEval +4.8</sub></td>
       <td align="center"><strong>+49.0</strong><br><sub>MMLU 3.9→52.8, GSM8K +49.0</sub></td>
@@ -150,7 +181,7 @@
       <td align="center"><strong>+23.7</strong><br><sub>MATH-500 51.2→87.4, LiveCode +21.7</sub></td>
     </tr>
     <tr>
-      <td align="left"><a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-4B-General-10in1"><strong>UniMerge 4B</strong></a><br><sub>Qwen3.5-4B</sub></td>
+      <td align="left"><a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-4B-General-10in1"><strong>UniMerge 4B</strong></a> · <a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-4B-General-10in1-GGUF">GGUF</a><br><sub>Qwen3.5-4B</sub></td>
       <td align="center"><strong>+10.4</strong><br><sub>16 项涨分</sub></td>
       <td align="center"><strong>+8.5</strong><br><sub>MMMU 40.4→60.7, BBH +18.5</sub></td>
       <td align="center"><strong>+19.0</strong><br><sub>MMLU 57.0→80.4, GSM8K +18.9</sub></td>
@@ -166,7 +197,7 @@
       <td align="center"><strong>+34.0</strong><br><sub>MATH-500 12.0→65.8, GPQA +34.3</sub></td>
     </tr>
     <tr>
-      <td align="left"><a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-0.8B-General-10in1"><strong>UniMerge 0.8B</strong></a><br><sub>Qwen3.5-0.8B</sub></td>
+      <td align="left"><a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-0.8B-General-10in1"><strong>UniMerge 0.8B</strong></a> · <a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-0.8B-General-10in1-GGUF">GGUF</a><br><sub>Qwen3.5-0.8B</sub></td>
       <td align="center"><strong>+16.1</strong><br><sub>14 项涨分</sub></td>
       <td align="center"><strong>+16.0</strong><br><sub>ARC-C 43.4→72.3, MMBench +18.8</sub></td>
       <td align="center"><strong>+39.9</strong><br><sub>GSM8K 0.0→46.1, MMLU +33.6</sub></td>
