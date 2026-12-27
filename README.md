@@ -47,8 +47,8 @@
 
 ### `2026-12`
 - **📦 Models** — Released **[Uni-Merge-Qwen4-35B-A3B-General-10in1](#qwen4-moe-10in1)** (our first **256-expert Sparse-MoE Full + LoRA Hybrid** 10-in-1 VLM, 100% Apache-2.0: `All-19` `75.13→77.64` **+2.51**, `SecEval` **+17.40**, `C-Eval` **+16.27**, `CTI-MCQ` **+11.40**, `IFEval` **+5.36**, `MATH-500` **+3.40**, `HumanEval+` **+3.05**, `LiveCodeBench` **+2.86**, `BFCL-MT` **+2.63**, `BFCL-v3` **+2.02**, `TVGBench-Halo` **+1.59**) with **in-repo official `imatrix` GGUFs** (`gguf/`: `Q8_0` + `Q4_K_M` + unquantized `mmproj-F16`) bundled for **Qwen4-35B-A3B**, **Qwen3.5-4B**, and **Qwen3.5-0.8B**; alongside **[Domain-Mix 16-in-1](#domain-mix-16in1)** (`0.8B/2B/4B/9B`, e.g., 9B `MATH-500` `51.2→81.0` **+29.8**, `GSM8K` `69.8→95.4` **+25.6**, `EmbSpatial` `70.4→81.6` **+11.2**; **0.8B** `MMLU` `3.9→52.8` **+49.0**) & **[General-10in1](#general-10in1)** (`0.8B/2B/4B/9B`, e.g., 9B `MATH-500` `51.2→87.4` **+36.2**, `LiveCodeBench` `26.9→48.6` **+21.7**; 2B `GSM8K` `20.7→79.8` **+59.1**). ([🤗 HF Collection](https://huggingface.co/collections/inclusionAI/uni-merge))
-- **🔬 Methods** — Open-sourced in-house **[CalibFlow](#methods)** (general anchor `λ_gen` + smooth 2-pass IRLS + Base-Anchored Zero-Init & Trust-Region **TR-CalibFlow** for Sparse-MoE), **[CADS-Flow](#methods)** (lightweight specialist-only dual-subspace spectral flow), and **[ModuleFit](#methods)** (hierarchical module activation fitting, powering Domain-Mix 2B & 0.8B). ([CalibFlow Technical Report · arXiv:2612.38977](https://arxiv.org/abs/2612.38977) · [PDF](https://arxiv.org/pdf/2612.38977) · ModuleFit paper coming soon)
-- **🧰 Toolkit & Agent** — Upgraded **Uni-merge Toolkit** (**17 baselines**) with **Generalized Qwen Sparse-MoE Merging** across **6 MoE families** (`qwen4_moe`, `qwen4_exp`, `qwen3_5_moe`, `qwen3_vl_moe`, `qwen3_moe`, `qwen2_moe` — 3D fused-expert slice calibration, Active-Only per-layer participation, router/PLE/vision protection, and 4 ready-to-run preset suites under `configs/{qwen4-moe,qwen4-exp,qwen35-moe,qwen-moe}`), **Zero-Copy Full + PEFT LoRA Hybrid Merging** ([`lora.py`](core/checkpoint_audit/lora.py), incl. 3D MoE `ParamWrapper` LoRAs), **Lossless SparseDelta Streaming** ([`extract_sparse_delta.py`](scripts/extract_sparse_delta.py) + [`sparse_delta.py`](core/checkpoint_audit/sparse_delta.py) for `60×+` disk compression on 100B+ MoE checkpoints, verified by 207 unit tests), and **[Auto-Merge Agent](#agent-auto-merge)** ([`SKILL.md`](skills/unimerge-auto-merge/SKILL.md) + 9-domain answer-free calibration builder).
+- **🔬 Methods** — Open-sourced in-house **[CalibFlow](#methods)** (general anchor `λ_gen` + smooth 2-pass IRLS, now adapted for **Sparse-MoE** with Base-Anchored Zero-Init, relative-norm trust region, 3D expert-slice calibration, and router/PLE/vision protection — see [MoE Support](#moe-support)), **[CADS-Flow](#methods)** (lightweight specialist-only dual-subspace spectral flow), and **[ModuleFit](#methods)** (hierarchical module activation fitting, powering Domain-Mix 2B & 0.8B). ([CalibFlow Technical Report · arXiv:2612.38977](https://arxiv.org/abs/2612.38977) · [PDF](https://arxiv.org/pdf/2612.38977) · ModuleFit paper coming soon)
+- **🧰 Toolkit & Agent** — Upgraded **Uni-merge Toolkit** (**17 baselines**, now supporting **6 Qwen Sparse-MoE families**, zero-copy Full + LoRA hybrid merging, and lossless SparseDelta streaming — see [MoE Support](#moe-support)) & **[Auto-Merge Agent](#agent-auto-merge)** ([`SKILL.md`](skills/unimerge-auto-merge/SKILL.md) + 9-domain answer-free calibration builder).
 - **🧪 Benchmark** — Released **[MergeBench-VL](https://huggingface.co/inclusionAI/MergeBench-VL)** (Apache-2.0): a standardized **12-expert** suite across two backbones (**`Qwen3.5-9B`** & **`Gemma-4-12B-IT`**, both available now · 6 domains: `Grounding / Chart / VQA / OCR / GUI / Embodied`), complete with **per-expert calibration/validation datasets** (`validation_dataset/`: `1k/` base-wrong expert-right, `3k/` random pool, `qwen_expert_responses_256/`, 31,771 shared images) and **25 reproducible eval baselines** (18 domain + 7 general).
 
 <a id="models"></a>
@@ -213,9 +213,9 @@
 <a id="methods"></a>
 ## 🧰 Merge Toolkit
 
-- **17 merging methods** — Run CalibFlow (incl. Base-Anchored Zero-Init & Trust-Region TR-CalibFlow), CADS-Flow, ModuleFit, and 14 baselines across PMB, SMB, and EMPP from one CLI.
-- **Dense & Sparse-MoE LLM/MLLM merging** — Supports both dense models (`Qwen3.5`, `Gemma-4`, etc.) and **6 Qwen Sparse-MoE families** (`qwen4_moe`, `qwen4_exp`, `qwen3_5_moe`, `qwen3_vl_moe`, `qwen3_moe`, `qwen2_moe`) with 3D fused-expert slice calibration, Active-Only per-layer participation, router/PLE/vision protection, and text-only vision isolation.
-- **Zero-Copy Hybrid Full + LoRA & Lossless SparseDelta** — Mix full BF16 checkpoints, PEFT LoRA / 3D MoE `ParamWrapper` adapters ([`lora.py`](core/checkpoint_audit/lora.py)), and streaming lossless sparse deltas ([`extract_sparse_delta.py`](scripts/extract_sparse_delta.py), [`sparse_delta.py`](core/checkpoint_audit/sparse_delta.py)) without writing expanded intermediate weights to disk.
+- **17 merging methods** — Run CalibFlow (dense & Sparse-MoE), CADS-Flow, ModuleFit, and 14 baselines across PMB, SMB, and EMPP from one CLI.
+- **Dense & Sparse-MoE LLM/MLLM merging** — Supports dense models (`Qwen3.5`, `Gemma-4`, etc.) and **6 Qwen Sparse-MoE families** with text-only vision isolation (see [Sparse-MoE Architecture Support](#moe-support)).
+- **Zero-copy hybrid inputs** — Mix full BF16 weights, PEFT / 3D MoE LoRAs, and lossless streaming SparseDeltas without writing expanded intermediate checkpoints.
 - **Auto-Merge Agent** — Discover experts, audit licenses, prepare answer-free calibration data (16–256 samples per expert for CADS-Flow and CalibFlow), and plan the merge.
 
 ### Supported Merging Methods (17 Baselines)
@@ -243,6 +243,22 @@ Calibration budgets are per expert and configurable via `--samples-per-expert` (
 | EMPP | `expert-merging-plus` | `empp`, `em++`, `expert-merging++` | 10 | Two-stage teacher–student hidden-state and output alignment. |
 
 CalibFlow extends CADS-Flow-IRLS with a general-domain Gram regularizer whose target update is zero relative to the Base. A pilot spectral solve estimates specialist functional residuals. Robust, bounded smooth-tanh weights then determine a second solve. The frozen activation carrier makes it possible to reuse verified Gram statistics across runs with different solver settings. The default `lambda_gen` is 0, and a positive value requires an independent general-domain calibration source.
+
+<a id="moe-support"></a>
+### 🧩 Sparse-MoE Architecture Support
+
+Uni-merge natively adapts our in-house **CalibFlow** solver and checkpoint pipeline to **Sparse-MoE** backbones across **6 Qwen MoE families** (verified by 207 unit tests):
+
+| MoE Architecture (`model_type`) | Preset Scope Dir (`--parameter-scope`) | Representative Backbones |
+| :--- | :--- | :--- |
+| `qwen4_moe` | [`configs/qwen4-moe/`](configs/qwen4-moe/) | `Qwen/Qwen4-35B-A3B` (256-expert Top-8 MoE + PLE + Vision) |
+| `qwen4_exp` | [`configs/qwen4-exp/`](configs/qwen4-exp/) | `Qwen/Qwen3.8-Flash-Next` (125B+ Sparse-MoE + PLE + Vision) |
+| `qwen3_5_moe` | [`configs/qwen35-moe/`](configs/qwen35-moe/) | `Qwen3.5-MoE` hybrid linear-attention + MoE models |
+| `qwen3_vl_moe` · `qwen3_moe` · `qwen2_moe` | [`configs/qwen-moe/`](configs/qwen-moe/) | `Qwen3-VL-MoE`, `Qwen3-30B-A3B`, `Qwen2-57B-A14B` |
+
+- **In-House MoE Merging (`CalibFlow` / `TR-CalibFlow`)**: Per-expert-slice calibration for 3D fused routed experts (`gate_up_proj`, `down_proj`, with automatic `alpha=0` fallback on unrouted slices), Base-Anchored Zero-Init (`--calibflow-init-mode zero`) + relative-norm trust-region cap (`--calibflow-trust-cap`) to tame outlier full-SFT experts, Active-Only per-layer participation (preventing `1/K` dilution of surgical adapters), and automatic protection of MoE routers (`mlp.gate`), PLE / N-gram tables, `mtp.*`, and untouched vision layers.
+- **Zero-Copy Hybrid Full + PEFT LoRA** ([`core/checkpoint_audit/lora.py`](core/checkpoint_audit/lora.py)): Materializes standard 2D LoRAs, non-prefixed text-backbone LoRAs, `modules_to_save`, and 3D MoE `ParamWrapper` LoRAs on-the-fly alongside full BF16 checkpoints.
+- **Lossless SparseDelta Streaming** ([`scripts/extract_sparse_delta.py`](scripts/extract_sparse_delta.py) · [`core/checkpoint_audit/sparse_delta.py`](core/checkpoint_audit/sparse_delta.py)): Extracts and streams lossless sparse deltas for 100B+ MoE checkpoints (`60×+` disk compression) without staging full duplicate weights.
 
 <details><summary><strong>🗂️ Repository Structure</strong></summary>
 

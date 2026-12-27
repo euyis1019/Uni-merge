@@ -11617,16 +11617,16 @@ const RELEASE_FEED = [
   },
   {
     category: "toolkit",
-    highlight: ["Toolkit MoE Upgrade · 6 Qwen MoE Families · Zero-Copy LoRA & SparseDelta","工具箱 MoE 升级 · 6 大 Qwen MoE 家族 · 零拷贝 LoRA 与稀疏 Delta"],
-    title: ["Uni-merge Toolkit · Generalized Sparse-MoE, Hybrid LoRA & SparseDelta","Uni-merge 工具箱 · 通用稀疏 MoE、混合 LoRA 与无损 SparseDelta 全面开源"],
+    highlight: ["MoE Architecture Support · 6 Qwen MoE Families · Zero-Copy LoRA & SparseDelta","MoE 架构适配 · 6 大 Qwen MoE 家族 · 零拷贝 LoRA 与稀疏 Delta"],
+    title: ["Uni-merge Toolkit · Sparse-MoE Architecture Support (CalibFlow + Hybrid LoRA)","Uni-merge 工具箱 · 稀疏 MoE 架构通用适配（CalibFlow + 混合 LoRA）"],
     description: [
-      "Added native Sparse-MoE merging across 6 Qwen MoE families (qwen4_moe, qwen4_exp, qwen3_5_moe, qwen3_vl_moe, qwen3_moe, qwen2_moe) with 3D fused-expert slice calibration, Active-Only per-layer participation, router/PLE/vision protection, and Base-Anchored Zero-Init + Trust-Region TR-CalibFlow — plus zero-copy Full+LoRA hybrid loading (incl. 3D MoE ParamWrapper LoRAs), streaming lossless SparseDelta extraction (60x+ disk compression on 100B+ MoE checkpoints), 4 ready-to-run MoE preset suites, and 207 passing unit tests.",
-      "正式上线 6 大 Qwen 稀疏 MoE 家族（qwen4_moe / qwen4_exp / qwen3_5_moe / qwen3_vl_moe / qwen3_moe / qwen2_moe）原生融合支持：集成 3D 融合专家切片校准、Active-Only 按层参与、Router/PLE/视觉层保护与相对范数信任域 TR-CalibFlow，并新增零拷贝全参 + PEFT LoRA（含 3D MoE ParamWrapper）混合加载、百 B 级无损流式 SparseDelta 提取（60×+ 压缩）、4 套开箱 MoE 预设配置与 207 项通过单测。"
+      "Extended our in-house CalibFlow to 6 Qwen Sparse-MoE families (qwen4_moe, qwen4_exp, qwen3_5_moe, qwen3_vl_moe, qwen3_moe, qwen2_moe) with 3D expert-slice calibration, Base-Anchored Zero-Init + trust-region capping, zero-copy Full+LoRA hybrid loading, and 60x+ lossless SparseDelta streaming (207 unit tests).",
+      "将自研 CalibFlow 原生扩展至 6 大 Qwen 稀疏 MoE 家族（qwen4_moe / qwen4_exp / qwen3_5_moe / qwen3_vl_moe / qwen3_moe / qwen2_moe）：支持 3D 专家切片校准、Base-Anchored Zero-Init + 信任域封顶、零拷贝 Full+LoRA 混合加载与 60×+ 无损 SparseDelta 流式管线（207 项单测通过）。"
     ],
     links: [
+      {href:"https://github.com/inclusionAI/Uni-merge#moe-support",label:["MoE Support Docs ↗","MoE 适配说明 ↗"]},
       {href:"https://github.com/inclusionAI/Uni-merge/tree/main/configs/qwen4-moe",label:["MoE Configs ↗","MoE 配置预设 ↗"]},
-      {href:"https://github.com/inclusionAI/Uni-merge/blob/main/core/checkpoint_audit/lora.py",label:["Zero-Copy LoRA ↗","零拷贝 LoRA ↗"]},
-      {href:"https://github.com/inclusionAI/Uni-merge/blob/main/scripts/extract_sparse_delta.py",label:["SparseDelta CLI ↗","SparseDelta 工具 ↗"]}
+      {href:"https://github.com/inclusionAI/Uni-merge/blob/main/core/checkpoint_audit/lora.py",label:["Zero-Copy LoRA ↗","零拷贝 LoRA ↗"]}
     ]
   },
   {

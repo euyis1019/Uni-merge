@@ -47,8 +47,8 @@
 
 ### `2026-12`
 - **📦 Models（融合模型）** — 发布 **[Uni-Merge-Qwen4-35B-A3B-General-10in1](#qwen4-moe-10in1)**（首个 **256 专家稀疏 MoE 全参 + LoRA 混合融合**十合一 VLM，100% Apache-2.0：`All-19` `75.13→77.64` **+2.51**、`SecEval` **+17.40**、`C-Eval` **+16.27**、`CTI-MCQ` **+11.40**、`IFEval` **+5.36**、`MATH-500` **+3.40**、`HumanEval+` **+3.05**、`LiveCodeBench` **+2.86**、`BFCL-MT` **+2.63**、`BFCL-v3` **+2.02**、`TVGBench-Halo` **+1.59**），并在 **Qwen4-35B-A3B / Qwen3.5-4B / Qwen3.5-0.8B** 同仓 `gguf/` 子目录内置官方 **`imatrix` + 敏感层保护 GGUF**（`Q8_0` + `Q4_K_M` + 无损 `mmproj-F16`）；同期发布 **[Domain-Mix 16-in-1](#domain-mix-16in1)**（`0.8B/2B/4B/9B`，9B `MATH-500` `51.2→81.0` **+29.8**、`GSM8K` `69.8→95.4` **+25.6**、`EmbSpatial` `70.4→81.6` **+11.2**；**0.8B** `MMLU` `3.9→52.8` **+49.0**）与 **[General-10in1](#general-10in1)**（`0.8B/2B/4B/9B`，9B `MATH-500` `51.2→87.4` **+36.2**、`LiveCodeBench` `26.9→48.6` **+21.7**；2B `GSM8K` `20.7→79.8` **+59.1**）。([🤗 HF 合集](https://huggingface.co/collections/inclusionAI/uni-merge))
-- **🔬 Methods（自研算法）** — 开源自研旗舰 **[CalibFlow](#methods)**（通用锚点 `λ_gen` + 两轮平滑 IRLS + 面向稀疏 MoE 的 Base-Anchored Zero-Init 与相对范数信任域 **TR-CalibFlow**）、轻量单轮 **[CADS-Flow](#methods)**（仅需专家校准数据的双子空间谱流）与 **[ModuleFit](#methods)**（分层模块激活拟合，赋能 Domain-Mix 2B 与 0.8B）。（[CalibFlow 技术报告 · arXiv:2612.38977](https://arxiv.org/abs/2612.38977) · [PDF](https://arxiv.org/pdf/2612.38977) · ModuleFit 论文即将公开）
-- **🧰 Toolkit & Agent（工具箱）** — 全面升级 **Uni-merge 工具箱**（**17 种基线**），正式新增 **6 大 Qwen 稀疏 MoE 架构通用适配**（`qwen4_moe`、`qwen4_exp`、`qwen3_5_moe`、`qwen3_vl_moe`、`qwen3_moe`、`qwen2_moe`，支持 3D 融合专家切片校准、Active-Only 按层参与、Router/PLE/视觉层保护，配套 `configs/{qwen4-moe,qwen4-exp,qwen35-moe,qwen-moe}` 开箱预设）、**零拷贝全参 + PEFT LoRA 混合融合**（[`lora.py`](core/checkpoint_audit/lora.py)，含 3D MoE `ParamWrapper` LoRA）、**无损流式稀疏 Delta 管线**（[`extract_sparse_delta.py`](scripts/extract_sparse_delta.py) + [`sparse_delta.py`](core/checkpoint_audit/sparse_delta.py)，支持百 B 级 MoE 专家 `60×+` 无损存储压缩，已过 207 项单测）以及 **[Auto-Merge Agent](#agent-auto-merge)**（[`SKILL.md`](skills/unimerge-auto-merge/SKILL.md) + 9 大领域无答案校准集自动构建）。
+- **🔬 Methods（自研算法）** — 开源自研旗舰 **[CalibFlow](#methods)**（通用锚点 `λ_gen` + 两轮平滑 IRLS，现已原生适配 **Sparse-MoE 架构**：支持 Base-Anchored Zero-Init、相对范数信任域、3D 融合专家切片校准与 Router/PLE/视觉层保护，详见 [MoE 架构适配](#moe-support)）、轻量单轮 **[CADS-Flow](#methods)**（仅需专家校准数据的双子空间谱流）与 **[ModuleFit](#methods)**（分层模块激活拟合，赋能 Domain-Mix 2B 与 0.8B）。（[CalibFlow 技术报告 · arXiv:2612.38977](https://arxiv.org/abs/2612.38977) · [PDF](https://arxiv.org/pdf/2612.38977) · ModuleFit 论文即将公开）
+- **🧰 Toolkit & Agent（工具箱）** — 升级 **Uni-merge 工具箱**（**17 种基线**，新增 **6 大 Qwen 稀疏 MoE 家族**适配、零拷贝全参 + LoRA 混合融合与无损 SparseDelta 流式加载，详见 [MoE 架构适配](#moe-support)）与 **[Auto-Merge Agent](#agent-auto-merge)**（[`SKILL.md`](skills/unimerge-auto-merge/SKILL.md) + 9 大领域无答案校准集自动构建）。
 - **🧪 融合基准** — 开源 **[MergeBench-VL](https://huggingface.co/inclusionAI/MergeBench-VL)**（Apache-2.0）：面向多模态模型融合研究的标准化 **12 专家双家族基准**（**`Qwen3.5-9B`** 与 **`Gemma-4-12B-IT`** 均已上线 · 覆盖 `Grounding / Chart / VQA / OCR / GUI / Embodied` 6 大领域），配套**各专家专属验证/校准数据集**（`validation_dataset/`：含 `1k/` 基座错专家对、`3k/` 随机校准池、`qwen_expert_responses_256/` 与 31,771 张共享图像）及 **25 项可复现评测基线**（18 领域 + 7 通用）。
 
 <a id="models"></a>
@@ -213,9 +213,9 @@
 <a id="methods"></a>
 ## 🧰 Merge Toolkit
 
-- **17 种融合方法** — 通过统一命令行调用 PMB、SMB 和 EMPP 三个后端的 CalibFlow（含面向 MoE 的 Base-Anchored Zero-Init 与信任域 TR-CalibFlow）、CADS-Flow、ModuleFit 等 17 种方法。
-- **稠密与稀疏 MoE 的 LLM / MLLM 联合融合** — 同时支持稠密模型（`Qwen3.5`、`Gemma-4` 等）与 **6 大 Qwen 稀疏 MoE 家族**（`qwen4_moe`、`qwen4_exp`、`qwen3_5_moe`、`qwen3_vl_moe`、`qwen3_moe`、`qwen2_moe`），内置 3D 融合专家切片校准、Active-Only 按层参与、Router/PLE/视觉层保护与纯文本专家视觉隔离。
-- **零拷贝全参 + LoRA 混合融合与无损 SparseDelta** — 支持在同一融合池中无缝混用全参 BF16 权重、PEFT LoRA / 3D MoE `ParamWrapper` 适配器（[`lora.py`](core/checkpoint_audit/lora.py)）以及无损流式稀疏 Delta（[`extract_sparse_delta.py`](scripts/extract_sparse_delta.py)、[`sparse_delta.py`](core/checkpoint_audit/sparse_delta.py)），无需把展开后的百 GB 中间权重落盘。
+- **17 种融合方法** — 通过统一命令行调用 PMB、SMB 和 EMPP 三个后端的 CalibFlow（覆盖稠密与稀疏 MoE）、CADS-Flow、ModuleFit 等 17 种方法。
+- **稠密与稀疏 MoE 的 LLM / MLLM 联合融合** — 同时支持稠密模型（`Qwen3.5`、`Gemma-4` 等）与 **6 大 Qwen 稀疏 MoE 家族**，自动隔离纯文本专家对视觉层的影响（详见 [MoE 架构适配](#moe-support)）。
+- **零拷贝混合输入** — 无缝混用全参 BF16 权重、PEFT / 3D MoE LoRA 适配器与无损流式 SparseDelta，无需将展开后的中间权重落盘。
 - **Auto-Merge Agent** — 自动查找专家、核查许可证、准备无答案校准数据（CADS-Flow 和 CalibFlow 每位专家 16–256 条）并生成融合计划。
 
 ### 支持的 17 种融合方法
@@ -243,6 +243,22 @@
 | EMPP | `expert-merging-plus` | `empp`, `em++`, `expert-merging++` | 10 | 两阶段教师-学生隐状态与输出对齐融合。 |
 
 **CalibFlow** 在 CADS-Flow 两轮谱流的基础上引入零目标通用锚点 Gram 正则项：首轮求解估计各专家的功能残差，随后通过有界平滑 `smooth_tanh` 权重执行二轮求解。冻结基座激活载体还支持在超参扫描时安全复用经过校验的 Gram 统计。`lambda_gen` 默认为 `0`，设为正值时需传入独立的通用锚点校准文件。
+
+<a id="moe-support"></a>
+### 🧩 稀疏 MoE 架构适配
+
+Uni-merge 将自研 **CalibFlow** 算法与权重管线原生扩展至 **6 大 Qwen 稀疏 MoE 家族**（207 项单元测试全部通过）：
+
+| MoE 架构（`model_type`） | 开箱预设目录（`--parameter-scope`） | 代表基座模型 |
+| :--- | :--- | :--- |
+| `qwen4_moe` | [`configs/qwen4-moe/`](configs/qwen4-moe/) | `Qwen/Qwen4-35B-A3B`（256 专家 Top-8 稀疏 MoE + PLE + Vision） |
+| `qwen4_exp` | [`configs/qwen4-exp/`](configs/qwen4-exp/) | `Qwen/Qwen3.8-Flash-Next`（125B+ 稀疏 MoE + PLE + Vision） |
+| `qwen3_5_moe` | [`configs/qwen35-moe/`](configs/qwen35-moe/) | `Qwen3.5-MoE` 线性注意力 + MoE 混合架构 |
+| `qwen3_vl_moe` · `qwen3_moe` · `qwen2_moe` | [`configs/qwen-moe/`](configs/qwen-moe/) | `Qwen3-VL-MoE`、`Qwen3-30B-A3B`、`Qwen2-57B-A14B` |
+
+- **自研 MoE 融合方案（`CalibFlow` / `TR-CalibFlow`）**：针对 3D 融合路由专家张量（`gate_up_proj`、`down_proj`）执行逐专家切片激活校准（未命中切片自动回退 `alpha=0` 避免收缩），配合 Base-Anchored Zero-Init（`--calibflow-init-mode zero`）+ 相对范数信任域（`--calibflow-trust-cap`）驯服异常大范数专家，支持 Active-Only 按层参与（杜绝外科级适配器被 `1/K` 稀释），并默认保护 MoE 路由器（`mlp.gate`）、PLE / N-gram 表、`mtp.*` 与未改动视觉层。
+- **零拷贝全参 + PEFT LoRA 混合加载**（[`core/checkpoint_audit/lora.py`](core/checkpoint_audit/lora.py)）：实时数学物化标准 2D LoRA、无前缀纯语言 LoRA、`modules_to_save` 与 3D MoE `ParamWrapper` LoRA，可直接与全参 BF16 权重同池融合。
+- **百 B 级无损流式 SparseDelta**（[`scripts/extract_sparse_delta.py`](scripts/extract_sparse_delta.py) · [`core/checkpoint_audit/sparse_delta.py`](core/checkpoint_audit/sparse_delta.py)）：支持对 100B+ MoE 专家无损提取并流式加载稀疏增量（磁盘压缩 `60×+`），无需复制完整全参权重。
 
 <details><summary><strong>🗂️ 代码库目录结构</strong></summary>
 
