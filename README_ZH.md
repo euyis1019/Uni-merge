@@ -214,7 +214,7 @@
 ## 🧰 Merge Toolkit
 
 - **17 种融合方法** — 通过统一命令行调用 PMB、SMB 和 EMPP 三个后端的 CalibFlow（覆盖稠密与稀疏 MoE）、CADS-Flow、ModuleFit 等 17 种方法。
-- **稠密与稀疏 MoE 的 LLM / MLLM 联合融合** — 同时支持稠密模型（`Qwen3.5`、`Gemma-4` 等）与 **6 大 Qwen 稀疏 MoE 家族**，自动隔离纯文本专家对视觉层的影响（详见 [MoE 架构适配](#moe-support)）。
+- **稠密与稀疏 MoE 的 LLM / MLLM 联合融合** — 支持 `Qwen3.5` 稠密模型与 **6 大 Qwen 稀疏 MoE 家族**，自动隔离纯文本专家对视觉层的影响（详见 [MoE 架构适配](#moe-support)）。
 - **零拷贝混合输入** — 无缝混用全参 BF16 权重、PEFT / 3D MoE LoRA 适配器与无损流式 SparseDelta，无需将展开后的中间权重落盘。
 - **Auto-Merge Agent** — 自动查找专家、核查许可证、准备无答案校准数据（CADS-Flow 和 CalibFlow 每位专家 16–256 条）并生成融合计划。
 
@@ -377,7 +377,7 @@ MergeBench-VL 开源了基于 **Qwen3.5-9B** 与 **Gemma-4-12B-IT** 两大基座
 
 - **配套各专家验证/校准数据集**（[`validation_dataset/` ↗](https://huggingface.co/inclusionAI/MergeBench-VL/blob/main/validation_dataset/README.md)）：覆盖 6 大领域、共享 **31,771 张图像**（`image.zip`，约 6.92 GB）——包含 **`1k/`**（每领域 1,024 条 / 共 6,144 条，基座错、专家对样本）、**`3k/`**（每领域 3,000 条 / 共 18,000 条，训练池随机校准样本）与 **`qwen_expert_responses_256/`**（每领域 256 条 / 共 1,536 条，专家生成回复）。
 
-从 [HF Hub: inclusionAI/MergeBench-VL](https://huggingface.co/inclusionAI/MergeBench-VL)（Apache-2.0）下载 12 个专家权重与配套验证/校准集，即可直接接入 [Uni-merge 的 17 种融合基线](#methods)，开展公平、可复现的跨架构对比实验。
+两组专家权重及配套校准数据均可从 [Hugging Face](https://huggingface.co/inclusionAI/MergeBench-VL)（Apache-2.0）下载。运行 [Uni-merge 的融合基线](#methods) 时，请使用 **Qwen3.5-9B** 专家及其对应基座。[启动器](core/baseline.py)暂不支持以 **Gemma-4-12B-IT** 为基座。
 
 <a id="quick-start"></a>
 ## ⚡ 快速开始
