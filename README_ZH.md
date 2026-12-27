@@ -46,7 +46,7 @@
 > 持续跟踪最新**开源融合模型**、**自研融合算法**、**融合基准**与**工具箱更新**——与[项目主页](https://www.inclusion-ai.org/Uni-merge/#releases)同步。
 
 ### `2026-12`
-- **📦 Models（融合模型）** — 发布 **[Uni-Merge-Qwen4-35B-A3B-General-10in1](#qwen4-moe-10in1)**（首个 **256 专家稀疏 MoE 全参 + LoRA 混合融合**十合一 VLM，100% Apache-2.0：`All-19` `75.13→77.64` **+2.51**、`SecEval` **+17.40**、`C-Eval` **+16.27**、`CTI-MCQ` **+11.40**、`IFEval` **+5.36**、`MATH-500` **+3.40**、`HumanEval+` **+3.05**、`LiveCodeBench` **+2.86**、`BFCL-MT` **+2.63**、`BFCL-v3` **+2.02**、`TVGBench-Halo` **+1.59**），并在 **Qwen4-35B-A3B / Qwen3.5-4B / Qwen3.5-0.8B** 同仓 `gguf/` 子目录内置官方 **`imatrix` + 敏感层保护 GGUF**（`Q8_0` + `Q4_K_M` + 无损 `mmproj-F16`）；同期发布 **[Domain-Mix 16-in-1](#domain-mix-16in1)**（`0.8B/2B/4B/9B`，9B `MATH-500` `51.2→81.0` **+29.8**、`GSM8K` `69.8→95.4` **+25.6**、`EmbSpatial` `70.4→81.6` **+11.2**；**0.8B** `MMLU` `3.9→52.8` **+49.0**）与 **[General-10in1](#general-10in1)**（`0.8B/2B/4B/9B`，9B `MATH-500` `51.2→87.4` **+36.2**、`LiveCodeBench` `26.9→48.6` **+21.7**；2B `GSM8K` `20.7→79.8` **+59.1**）。([🤗 HF 合集](https://huggingface.co/collections/inclusionAI/uni-merge))
+- **📦 Models（融合模型）** — 发布 **[Uni-Merge-Qwen4-35B-A3B-General-10in1](#qwen4-moe-10in1)**（首个 **256 专家稀疏 MoE 全参 + LoRA 混合融合**十合一 VLM，100% Apache-2.0：`All-19` `75.13→77.64` **+2.51**、`SecEval` **+17.40**、`C-Eval` **+16.27**、`CTI-MCQ` **+11.40**、`IFEval` **+5.36**、`MATH-500` **+3.40**、`HumanEval+` **+3.05**、`LiveCodeBench` **+2.86**、`BFCL-MT` **+2.63**、`BFCL-v3` **+2.02**、`TVGBench-Halo` **+1.59**），并在**全部 9 个已发布模型**（**Qwen4-35B-A3B** 与 **Qwen3.5-0.8B/2B/4B/9B**）同仓 `gguf/` 子目录内置官方 **`imatrix` + 敏感层保护 GGUF**（`Q8_0` + `Q4_K_M` + 无损 `mmproj-F16`）；同期发布 **[Domain-Mix 16-in-1](#domain-mix-16in1)**（`0.8B/2B/4B/9B`，9B `MATH-500` `51.2→81.0` **+29.8**、`GSM8K` `69.8→95.4` **+25.6**、`EmbSpatial` `70.4→81.6` **+11.2**；**0.8B** `MMLU` `3.9→52.8` **+49.0**）与 **[General-10in1](#general-10in1)**（`0.8B/2B/4B/9B`，9B `MATH-500` `51.2→87.4` **+36.2**、`LiveCodeBench` `26.9→48.6` **+21.7**；2B `GSM8K` `20.7→79.8` **+59.1**）。([🤗 HF 合集](https://huggingface.co/collections/inclusionAI/uni-merge))
 - **🔬 Methods（自研算法）** — 开源自研旗舰 **[CalibFlow](#methods)**（通用锚点 `λ_gen` + 两轮平滑 IRLS，现已原生适配 **Sparse-MoE 架构**：支持 Base-Anchored Zero-Init、相对范数信任域、3D 融合专家切片校准与 Router/PLE/视觉层保护，详见 [MoE 架构适配](#moe-support)）、轻量单轮 **[CADS-Flow](#methods)**（仅需专家校准数据的双子空间谱流）与 **[ModuleFit](#methods)**（分层模块激活拟合，赋能 Domain-Mix 2B 与 0.8B）。（[CalibFlow 技术报告 · arXiv:2612.38977](https://arxiv.org/abs/2612.38977) · [PDF](https://arxiv.org/pdf/2612.38977) · ModuleFit 论文即将公开）
 - **🧰 Toolkit & Agent（工具箱）** — 升级 **Uni-merge 工具箱**（**17 种基线**，新增 **6 大 Qwen 稀疏 MoE 家族**适配、零拷贝全参 + LoRA 混合融合与无损 SparseDelta 流式加载，详见 [MoE 架构适配](#moe-support)）与 **[Auto-Merge Agent](#agent-auto-merge)**（[`SKILL.md`](skills/unimerge-auto-merge/SKILL.md) + 9 大领域无答案校准集自动构建）。
 - **🧪 融合基准** — 开源 **[MergeBench-VL](https://huggingface.co/inclusionAI/MergeBench-VL)**（Apache-2.0）：面向多模态模型融合研究的标准化 **12 专家双家族基准**（**`Qwen3.5-9B`** 与 **`Gemma-4-12B-IT`** 均已上线 · 覆盖 `Grounding / Chart / VQA / OCR / GUI / Embodied` 6 大领域），配套**各专家专属验证/校准数据集**（`validation_dataset/`：含 `1k/` 基座错专家对、`3k/` 随机校准池、`qwen_expert_responses_256/` 与 31,771 张共享图像）及 **25 项可复现评测基线**（18 领域 + 7 通用）。
@@ -110,7 +110,7 @@
   </thead>
   <tbody>
     <tr>
-      <td align="left"><a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-9B-DomainMix-16in1"><strong>UniMerge 9B</strong></a><br><sub>Qwen3.5-9B</sub></td>
+      <td align="left"><a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-9B-DomainMix-16in1"><strong>UniMerge 9B</strong></a> · <a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-9B-DomainMix-16in1/tree/main/gguf">GGUF</a><br><sub>Qwen3.5-9B</sub></td>
       <td align="center"><strong>+7.5</strong><br><sub>19 项涨分</sub></td>
       <td align="center"><strong>+1.6</strong><br><sub>MMStar +3.0</sub></td>
       <td align="center"><strong>+21.5</strong><br><sub>GSM8K 69.8→95.4</sub></td>
@@ -130,7 +130,7 @@
       <td align="center"><strong>+15.7</strong><br><sub>MATH-500 50.4→79.0</sub></td>
     </tr>
     <tr>
-      <td align="left"><a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-2B-DomainMix-16in1"><strong>UniMerge 2B</strong></a><br><sub>Qwen3.5-2B</sub></td>
+      <td align="left"><a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-2B-DomainMix-16in1"><strong>UniMerge 2B</strong></a> · <a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-2B-DomainMix-16in1/tree/main/gguf">GGUF</a><br><sub>Qwen3.5-2B</sub></td>
       <td align="center"><strong>+11.1</strong><br><sub>21 项涨分</sub></td>
       <td align="center"><strong>+3.2</strong><br><sub>MMMU 36.0→43.4</sub></td>
       <td align="center"><strong>+46.1</strong><br><sub>GSM8K 20.7→81.0</sub></td>
@@ -172,7 +172,7 @@
   </thead>
   <tbody>
     <tr>
-      <td align="left"><a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-9B-General-10in1"><strong>UniMerge 9B</strong></a><br><sub>Qwen3.5-9B</sub></td>
+      <td align="left"><a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-9B-General-10in1"><strong>UniMerge 9B</strong></a> · <a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-9B-General-10in1/tree/main/gguf">GGUF</a><br><sub>Qwen3.5-9B</sub></td>
       <td align="center"><strong>+8.4</strong><br><sub>18 项涨分</sub></td>
       <td align="center"><strong>+1.3</strong><br><sub>MMStar 67.5→70.8</sub></td>
       <td align="center"><strong>+22.8</strong><br><sub>GSM8K 69.8→96.1, MMLU +19.3</sub></td>
@@ -188,7 +188,7 @@
       <td align="center"><strong>+17.9</strong><br><sub>MATH-500 50.4→80.4</sub></td>
     </tr>
     <tr>
-      <td align="left"><a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-2B-General-10in1"><strong>UniMerge 2B</strong></a><br><sub>Qwen3.5-2B</sub></td>
+      <td align="left"><a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-2B-General-10in1"><strong>UniMerge 2B</strong></a> · <a href="https://huggingface.co/inclusionAI/Uni-Merge-Qwen3.5-2B-General-10in1/tree/main/gguf">GGUF</a><br><sub>Qwen3.5-2B</sub></td>
       <td align="center"><strong>+18.7</strong><br><sub>14 项涨分</sub></td>
       <td align="center"><strong>+4.5</strong><br><sub>MMMU 36.0→48.6</sub></td>
       <td align="center"><strong>+47.7</strong><br><sub>GSM8K 20.7→79.8, MMLU +36.4</sub></td>

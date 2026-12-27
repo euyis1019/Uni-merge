@@ -11585,8 +11585,12 @@ const modelDataMix16 = JSON.parse($("model-data-mix"+16).textContent);
 const modelDataQwen4 = JSON.parse($("model-data-qwen4").textContent);
 const GGUF_REPOS = Object.freeze({
   "inclusionAI/Uni-Merge-Qwen4-35B-A3B-General-10in1": "inclusionAI/Uni-Merge-Qwen4-35B-A3B-General-10in1/tree/main/gguf",
+  "inclusionAI/Uni-Merge-Qwen3.5-9B-DomainMix-16in1": "inclusionAI/Uni-Merge-Qwen3.5-9B-DomainMix-16in1/tree/main/gguf",
+  "inclusionAI/Uni-Merge-Qwen3.5-9B-General-10in1": "inclusionAI/Uni-Merge-Qwen3.5-9B-General-10in1/tree/main/gguf",
   "inclusionAI/Uni-Merge-Qwen3.5-4B-DomainMix-16in1": "inclusionAI/Uni-Merge-Qwen3.5-4B-DomainMix-16in1/tree/main/gguf",
   "inclusionAI/Uni-Merge-Qwen3.5-4B-General-10in1": "inclusionAI/Uni-Merge-Qwen3.5-4B-General-10in1/tree/main/gguf",
+  "inclusionAI/Uni-Merge-Qwen3.5-2B-DomainMix-16in1": "inclusionAI/Uni-Merge-Qwen3.5-2B-DomainMix-16in1/tree/main/gguf",
+  "inclusionAI/Uni-Merge-Qwen3.5-2B-General-10in1": "inclusionAI/Uni-Merge-Qwen3.5-2B-General-10in1/tree/main/gguf",
   "inclusionAI/Uni-Merge-Qwen3.5-0.8B-DomainMix-16in1": "inclusionAI/Uni-Merge-Qwen3.5-0.8B-DomainMix-16in1/tree/main/gguf",
   "inclusionAI/Uni-Merge-Qwen3.5-0.8B-General-10in1": "inclusionAI/Uni-Merge-Qwen3.5-0.8B-General-10in1/tree/main/gguf"
 });
@@ -11606,8 +11610,8 @@ const RELEASE_FEED = [
     highlight: ["Qwen4-35B-A3B MoE 10-in-1 · Full+LoRA Hybrid · SecEval +17.4 / C-Eval +16.3","Qwen4-35B-A3B MoE 十合一 · 全参+LoRA 混合融合 · SecEval +17.4 / C-Eval +16.3"],
     title: ["Uni-Merge-Qwen4-35B-A3B-General-10in1 (First Sparse-MoE Hybrid + Official imatrix GGUF)","Uni-Merge-Qwen4-35B-A3B-General-10in1（首个稀疏 MoE 混合融合 + 官方 imatrix GGUF）"],
     description: [
-      "Fuses 10 Apache-2.0 specialists (3 Full BF16 + 7 PEFT LoRA; 6 LLM + 4 MLLM) on Qwen4-35B-A3B via Base-Anchored Zero-Init CalibFlow: All-19 75.13→77.64 (+2.51), All-22 70.50→72.64 (+2.14) — SecEval +17.40, C-Eval +16.27, CTI-MCQ +11.40, IFEval +5.36, MATH-500 +3.40, HumanEval+ +3.05, LiveCodeBench +2.86, BFCL-v3 +2.02, TVGBench-Halo +1.59. Paired with official imatrix + sensitive-layer-protected GGUFs for Qwen4-35B-A3B, Qwen3.5-4B, and Qwen3.5-0.8B.",
-      "基于 Base-Anchored Zero-Init CalibFlow 在 Qwen4-35B-A3B 稀疏 MoE 基座上融合 10 个 Apache-2.0 专家（3 全参 + 7 LoRA；6 LLM + 4 MLLM）：All-19 75.13→77.64（+2.51）、All-22 70.50→72.64（+2.14），其中 SecEval +17.40、C-Eval +16.27、CTI-MCQ +11.40、IFEval +5.36、MATH-500 +3.40、HumanEval+ +3.05、LiveCodeBench +2.86、BFCL-v3 +2.02、TVGBench-Halo +1.59；同步上线 Qwen4-35B-A3B、Qwen3.5-4B 与 0.8B 官方 imatrix 敏感层保护 GGUF 量化包。"
+      "Fuses 10 Apache-2.0 specialists (3 Full BF16 + 7 PEFT LoRA; 6 LLM + 4 MLLM) on Qwen4-35B-A3B via Base-Anchored Zero-Init CalibFlow: All-19 75.13→77.64 (+2.51), All-22 70.50→72.64 (+2.14) — SecEval +17.40, C-Eval +16.27, CTI-MCQ +11.40, IFEval +5.36, MATH-500 +3.40, HumanEval+ +3.05, LiveCodeBench +2.86, BFCL-v3 +2.02, TVGBench-Halo +1.59. Paired with official in-repo imatrix + sensitive-layer-protected GGUFs across all 9 released models (Qwen4-35B-A3B and Qwen3.5-0.8B/2B/4B/9B).",
+      "基于 Base-Anchored Zero-Init CalibFlow 在 Qwen4-35B-A3B 稀疏 MoE 基座上融合 10 个 Apache-2.0 专家（3 全参 + 7 LoRA；6 LLM + 4 MLLM）：All-19 75.13→77.64（+2.51）、All-22 70.50→72.64（+2.14），其中 SecEval +17.40、C-Eval +16.27、CTI-MCQ +11.40、IFEval +5.36、MATH-500 +3.40、HumanEval+ +3.05、LiveCodeBench +2.86、BFCL-v3 +2.02、TVGBench-Halo +1.59；同步为全部 9 个已发布模型（Qwen4-35B-A3B 与 Qwen3.5-0.8B/2B/4B/9B）补齐同仓官方 imatrix 敏感层保护 GGUF 量化包。"
     ],
     links: [
       {href:"#models",series:"Qwen4-MoE-10in1",label:["Explore Qwen4 MoE ↓","查看 Qwen4 MoE ↓"]},
