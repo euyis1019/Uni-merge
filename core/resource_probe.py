@@ -106,7 +106,7 @@ def main():
     import re
     matrix=max((math.prod(v['shape']) for name,v in reader.specs.items()
                 if len(v['shape'])==2 and (name.startswith('model.visual.') or
-                   name.startswith(('model.language_model.', 'model.layers.')) and not re.search(r'lm_head|norm|embed_tokens|bias',name))), default=0)
+                   name.startswith(('model.language_model.', 'model.layers.')) and not re.search(r'lm_head|norm|embed_tokens|bias|ple_embedding|ngram_embedding',name))), default=0)
     estimates = {}
     if args.method in {'cads-flow','cads-flow-irls','calibflow'}:
         required, estimates = cads_memory(cfg, reader)
