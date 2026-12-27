@@ -214,7 +214,7 @@
 ## 🧰 Merge Toolkit
 
 - **17 merging methods** — Run CalibFlow (dense & Sparse-MoE), CADS-Flow, ModuleFit, and 14 baselines across PMB, SMB, and EMPP from one CLI.
-- **Dense & Sparse-MoE LLM/MLLM merging** — Supports dense models (`Qwen3.5`, `Gemma-4`, etc.) and **6 Qwen Sparse-MoE families** with text-only vision isolation (see [Sparse-MoE Architecture Support](#moe-support)).
+- **Dense & Sparse-MoE LLM/MLLM merging** — Supports dense `Qwen3.5` models and **6 Qwen Sparse-MoE families** with text-only vision isolation (see [Sparse-MoE Architecture Support](#moe-support)).
 - **Zero-copy hybrid inputs** — Mix full BF16 weights, PEFT / 3D MoE LoRAs, and lossless streaming SparseDeltas without writing expanded intermediate checkpoints.
 - **Auto-Merge Agent** — Discover experts, audit licenses, prepare answer-free calibration data (16–256 samples per expert for CADS-Flow and CalibFlow), and plan the merge.
 
@@ -375,7 +375,7 @@ MergeBench-VL releases **12 task-specific specialist checkpoints** fine-tuned fr
 
 - **Per-Expert Validation / Calibration Datasets** ([`validation_dataset/` ↗](https://huggingface.co/inclusionAI/MergeBench-VL/blob/main/validation_dataset/README.md)): aligned across all 6 domains with **31,771 shared images** (`image.zip`, ~6.92 GB) — **`1k/`** (`1,024`/domain · 6,144 total, base-wrong & expert-right), **`3k/`** (`3,000`/domain · 18,000 total, random training-pool calibration samples), and **`qwen_expert_responses_256/`** (`256`/domain · 1,536 total, expert-generated responses).
 
-Download the experts and matching validation data from [HF Hub: inclusionAI/MergeBench-VL](https://huggingface.co/inclusionAI/MergeBench-VL) (Apache-2.0) and run them directly with [Uni-merge’s 17 baselines](#methods) for fair, reproducible comparisons.
+Both expert sets and their calibration data are available on [Hugging Face](https://huggingface.co/inclusionAI/MergeBench-VL) (Apache-2.0). To run [Uni-merge’s baselines](#methods), use the **Qwen3.5-9B** experts with their matching base. The [launcher](core/baseline.py) does not yet support **Gemma-4-12B-IT** as a base model.
 
 <a id="quick-start"></a>
 ## ⚡ Quick Start
