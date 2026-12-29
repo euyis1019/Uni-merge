@@ -363,12 +363,13 @@ details > .details-content { padding: 12px; }
 .tk-auto-pill i { width: 6px; height: 6px; border-radius: 50%; background: var(--tk-accent); animation: tkCorePulse 1.8s ease-in-out infinite; }
 .tk-body { padding: 18px 20px 16px; }
 .tk-grid {
-  display: grid; grid-template-columns: minmax(0, .92fr) 86px minmax(0, 1.48fr) 86px minmax(0, .92fr);
+  display: grid; grid-template-columns: minmax(0, 1.04fr) 74px minmax(0, 1.42fr) 74px minmax(0, 1.04fr);
   align-items: center; gap: 0;
 }
-.tk-col { display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+.tk-col { display: flex; flex-direction: column; gap: 9px; min-width: 0; animation: appear .28s ease-out; }
+.tk-col[hidden] { display: none !important; }
 .tk-node {
-  display: flex; align-items: center; gap: 10px; padding: 9px 12px; height: 58px;
+  display: flex; align-items: center; gap: 10px; padding: 9px 12px; height: 62px;
   background: rgba(255, 255, 255, .94); border: 1px solid rgba(22, 36, 90, .11); border-radius: 12px;
   box-shadow: 0 2px 10px -6px rgba(17, 24, 51, .10);
   transition: transform .22s cubic-bezier(.22,1,.36,1), border-color .25s ease, box-shadow .25s ease;
@@ -380,11 +381,11 @@ details > .details-content { padding: 12px; }
 }
 .tk-col-out .tk-ico { background: var(--teal-soft); color: var(--teal-deep); }
 .tk-ico svg { width: 16px; height: 16px; display: block; }
-.tk-node-text { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.tk-node-title { font-family: var(--display); font-size: 12.5px; font-weight: 740; line-height: 1.25; color: var(--indigo); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tk-node-sub { font: 600 10px/1.3 var(--mono); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tk-node-text { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.tk-node-title { font-family: var(--display); font-size: 13px; font-weight: 740; line-height: 1.25; color: var(--indigo); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tk-node-sub { font: 500 11px/1.3 var(--sans); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tk-conduit { display: flex; align-items: center; justify-content: center; }
-.tk-conduit svg { display: block; width: 86px; height: 192px; overflow: visible; }
+.tk-conduit svg { display: block; width: 74px; height: 204px; overflow: visible; }
 .tk-conduit .tk-rail { fill: none; stroke: color-mix(in srgb, var(--tk-accent) 18%, #CBD5E1); stroke-width: 2.6; stroke-linecap: round; transition: stroke .35s ease; }
 .tk-conduit .tk-flow {
   fill: none; stroke: var(--tk-accent); stroke-width: 2.8; stroke-linecap: round;
@@ -419,6 +420,7 @@ details > .details-content { padding: 12px; }
 }
 .tk-orbit-core img { width: 44px; height: 44px; object-fit: contain; display: block; }
 .tk-center-title { margin: 0; text-align: center; font-family: var(--display); font-size: 14px; font-weight: 760; color: var(--indigo); line-height: 1.25; }
+.tk-center-desc { margin: 8px 4px 0; text-align: center; font-size: 12px; line-height: 1.5; color: var(--muted); }
 .tk-pane { width: 100%; animation: appear .28s ease-out; }
 .tk-pane[hidden] { display: none !important; }
 .tk-strip {
@@ -1596,53 +1598,99 @@ footer .footer-links .button { min-height: 30px; padding: 4px 11px; font-size: 1
       <div class="section-head">
         <div>
           <p class="eyebrow"><span class="idx">03</span><span data-zh="融合工具箱">Toolkit</span></p>
-          <h2 data-zh="Uni-merge 工具箱：持续自研前沿 · 全栈齐全 · 一键接入">Uni-merge Toolkit: Frontier Solvers, Full-Stack &amp; One-Click</h2>
-          <p data-zh="内置 13+ 社区经典基线 + 持续壮大的自研前沿算法族，全栈兼容、一键融合部署。">Built-in 13+ community baselines + continuously growing in-house solvers — unified, full-stack, and one-click ready.</p>
+          <h2 data-zh="Uni-merge 工具箱：算法前沿 · 全栈普适 · 极简接入">Uni-merge Toolkit: Frontier Solvers · Universal Coverage · Effortless Integration</h2>
+          <p data-zh="集齐 13+ 社区经典基线与持续演进的自研前沿算法，打通稠密与百亿 MoE 全模态模型，让多专家免训练融合开箱即用。">Uniting 13+ classic baselines with continuously evolving in-house SOTA solvers across Dense and MoE LLMs &amp; MLLMs — built for effortless adoption.</p>
         </div>
       </div>
       <div class="tk-unified" id="tk-canvas" data-mode="frontier" role="region" aria-label="Uni-merge toolkit architecture">
         <div class="tk-bar">
           <div class="tk-tabs" id="tk-pillars" role="group" aria-label="Toolkit three pillars">
-            <button type="button" class="tk-tab" data-tk-pillar="frontier" aria-pressed="true"><span class="tk-tab-dot" aria-hidden="true"></span><span data-zh="持续自研前沿">Frontier Solvers</span></button>
-            <button type="button" class="tk-tab" data-tk-pillar="fullstack" aria-pressed="false"><span class="tk-tab-dot" aria-hidden="true"></span><span data-zh="全栈齐全兼容">Full-Stack Coverage</span></button>
-            <button type="button" class="tk-tab" data-tk-pillar="oneclick" aria-pressed="false"><span class="tk-tab-dot" aria-hidden="true"></span><span data-zh="一键快速接入">One-Click Access</span></button>
+            <button type="button" class="tk-tab" data-tk-pillar="frontier" aria-pressed="true"><span class="tk-tab-dot" aria-hidden="true"></span><span data-zh="前沿算法">Frontier Algorithms</span></button>
+            <button type="button" class="tk-tab" data-tk-pillar="fullstack" aria-pressed="false"><span class="tk-tab-dot" aria-hidden="true"></span><span data-zh="全栈普适">Universal Coverage</span></button>
+            <button type="button" class="tk-tab" data-tk-pillar="oneclick" aria-pressed="false"><span class="tk-tab-dot" aria-hidden="true"></span><span data-zh="极简接入">Effortless Integration</span></button>
           </div>
           <span class="tk-auto-pill" aria-hidden="true"><i></i><span data-zh="实时动态流 · 4.5s">LIVE FLOW · 4.5S</span></span>
           <div class="tk-progress" id="tk-progress" aria-hidden="true"></div>
         </div>
         <div class="tk-body">
           <div class="tk-grid">
-            <div class="tk-col tk-col-in">
+            <div class="tk-col tk-col-in" data-tk-col="frontier">
               <div class="tk-node">
                 <span class="tk-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 21 8l-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/><path d="m3 18 9 5 9-5"/></svg></span>
                 <div class="tk-node-text">
-                  <span class="tk-node-title" data-zh="Dense + 6 大 MoE">Dense + 6 MoE</span>
-                  <span class="tk-node-sub">Qwen4 · 3.5 · Gemma-4</span>
+                  <span class="tk-node-title" data-zh="免数据经典基线">Data-Free Baselines</span>
+                  <span class="tk-node-sub" data-zh="Mean · Task Arithmetic · WUDI 等 9 种">9 methods: Mean, TA, WUDI &amp; more</span>
+                </div>
+              </div>
+              <div class="tk-node">
+                <span class="tk-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg></span>
+                <div class="tk-node-text">
+                  <span class="tk-node-title" data-zh="校准激活基线">Calibration Baselines</span>
+                  <span class="tk-node-sub" data-zh="RegMean / RegMean++ · ESM 等经典方法">RegMean / RegMean++ · ESM · EMPP</span>
+                </div>
+              </div>
+              <div class="tk-node">
+                <span class="tk-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/></svg></span>
+                <div class="tk-node-text">
+                  <span class="tk-node-title" data-zh="自研前沿算法族">In-House SOTA</span>
+                  <span class="tk-node-sub">CADS-Flow · CalibFlow · ModuleFit</span>
+                </div>
+              </div>
+            </div>
+            <div class="tk-col tk-col-in" data-tk-col="fullstack" hidden>
+              <div class="tk-node">
+                <span class="tk-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 15-4.5-4.5L9 18"/></svg></span>
+                <div class="tk-node-text">
+                  <span class="tk-node-title" data-zh="全模态统一">All Modalities</span>
+                  <span class="tk-node-sub" data-zh="纯文本 LLM、多模态 MLLM 及跨模态混融">Unified LLM, MLLM &amp; text-vision mix</span>
+                </div>
+              </div>
+              <div class="tk-node">
+                <span class="tk-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 21 8l-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/><path d="m3 18 9 5 9-5"/></svg></span>
+                <div class="tk-node-text">
+                  <span class="tk-node-title" data-zh="全架构跨尺度">Dense &amp; Sparse-MoE</span>
+                  <span class="tk-node-sub" data-zh="覆盖 0.8B 端侧稠密至 100B+ 稀疏 MoE">Scales from 0.8B dense to 100B+ MoE</span>
                 </div>
               </div>
               <div class="tk-node">
                 <span class="tk-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/><path d="M7 7h.01M7 17h.01"/></svg></span>
                 <div class="tk-node-text">
-                  <span class="tk-node-title" data-zh="全参 · LoRA · 稀疏">Full · LoRA · Sparse</span>
-                  <span class="tk-node-sub" data-zh="零拷贝 · 60× 无损">Zero-Copy · 60×↓</span>
+                  <span class="tk-node-title" data-zh="混合形态直融">Full + LoRA Hybrid</span>
+                  <span class="tk-node-sub" data-zh="全量权重与 LoRA 直接混融，无需先展开">Mix full weights &amp; LoRAs directly</span>
+                </div>
+              </div>
+            </div>
+            <div class="tk-col tk-col-in" data-tk-col="oneclick" hidden>
+              <div class="tk-node">
+                <span class="tk-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="18" cy="18" r="2"/></svg></span>
+                <div class="tk-node-text">
+                  <span class="tk-node-title" data-zh="统一标准入口">Unified Interface</span>
+                  <span class="tk-node-sub" data-zh="一套配置自由切换 17+ 算法与预设模板">Switch all 17+ solvers from one config</span>
                 </div>
               </div>
               <div class="tk-node">
-                <span class="tk-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 6v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+                <span class="tk-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M5 19h4M17 17v4M15 19h4"/></svg></span>
                 <div class="tk-node-text">
-                  <span class="tk-node-title" data-zh="架构安全护栏">Safety Guardrails</span>
-                  <span class="tk-node-sub" data-zh="Router · PLE · 视觉">Router · PLE · Vision</span>
+                  <span class="tk-node-title" data-zh="Auto-Merge 智能体">Auto-Merge Agent</span>
+                  <span class="tk-node-sub" data-zh="自动选专家、查协议并准备校准数据">Automates discovery, audits &amp; calib prep</span>
+                </div>
+              </div>
+              <div class="tk-node">
+                <span class="tk-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/></svg></span>
+                <div class="tk-node-text">
+                  <span class="tk-node-title" data-zh="模块化易扩展">Easy to Extend</span>
+                  <span class="tk-node-sub" data-zh="清晰解耦后端与配置，快速接入新模型">Modular backends for new models &amp; solvers</span>
                 </div>
               </div>
             </div>
             <div class="tk-conduit" aria-hidden="true">
-              <svg viewBox="0 0 86 192" width="86" height="192">
-                <path id="tk-in-1" class="tk-rail" d="M 0 29 C 42 29, 44 74, 86 74"/>
-                <path id="tk-in-2" class="tk-rail" d="M 0 96 L 86 96"/>
-                <path id="tk-in-3" class="tk-rail" d="M 0 163 C 42 163, 44 118, 86 118"/>
-                <path class="tk-flow" d="M 0 29 C 42 29, 44 74, 86 74"/>
-                <path class="tk-flow d2" d="M 0 96 L 86 96"/>
-                <path class="tk-flow d3" d="M 0 163 C 42 163, 44 118, 86 118"/>
+              <svg viewBox="0 0 74 204" width="74" height="204">
+                <path id="tk-in-1" class="tk-rail" d="M 0 31 C 36 31, 38 78, 74 78"/>
+                <path id="tk-in-2" class="tk-rail" d="M 0 102 L 74 102"/>
+                <path id="tk-in-3" class="tk-rail" d="M 0 173 C 36 173, 38 126, 74 126"/>
+                <path class="tk-flow" d="M 0 31 C 36 31, 38 78, 74 78"/>
+                <path class="tk-flow d2" d="M 0 102 L 74 102"/>
+                <path class="tk-flow d3" d="M 0 173 C 36 173, 38 126, 74 126"/>
                 <circle class="tk-orb" r="5.5"><animateMotion dur="1.55s" repeatCount="indefinite"><mpath href="#tk-in-1"/></animateMotion></circle>
                 <circle class="tk-orb-trail" r="3.1"><animateMotion dur="1.55s" begin="0.12s" repeatCount="indefinite"><mpath href="#tk-in-1"/></animateMotion></circle>
                 <circle class="tk-orb" r="5.5"><animateMotion dur="1.55s" begin="0.52s" repeatCount="indefinite"><mpath href="#tk-in-2"/></animateMotion></circle>
@@ -1661,10 +1709,10 @@ footer .footer-links .button { min-height: 30px; padding: 4px 11px; font-size: 1
                 </svg>
                 <div class="tk-orbit-core"><img src="assets/unimerge-logo.png" width="44" height="44" alt=""></div>
               </div>
-              <h3 class="tk-center-title" id="tk-core-title" data-zh="Uni-merge 融合核心 · 17+ 统一算法">Uni-merge Core · 17+ Solvers</h3>
+              <h3 class="tk-center-title" id="tk-core-title" data-zh="17+ 统一融合算法 · 持续演进">17+ Unified Solvers · Always Frontier</h3>
               <div class="tk-pane" data-tk-pane="frontier">
                 <div class="tk-strip">
-                  <span class="tk-step-pill is-base" data-zh="13+ 社区基线">13+ Community Base</span>
+                  <span class="tk-step-pill is-base" data-zh="13+ 经典基线">13+ Baselines</span>
                   <span class="tk-step-arrow">→</span>
                   <span class="tk-step-pill">CADS-Flow</span>
                   <span class="tk-step-arrow">→</span>
@@ -1674,39 +1722,41 @@ footer .footer-links .button { min-height: 30px; padding: 4px 11px; font-size: 1
                   <span class="tk-step-arrow">→</span>
                   <span class="tk-step-pill">ModuleFit</span>
                   <span class="tk-step-arrow">→</span>
-                  <span class="tk-step-pill is-next" data-zh="+ 下一代自研">+ Next Solvers</span>
+                  <span class="tk-step-pill is-next" data-zh="+ 持续开源">+ Ongoing</span>
                 </div>
+                <p class="tk-center-desc" data-zh="论文与代码同步开源，全部 17+ 算法遵循统一规范，开箱可复现。">Paper-synced solvers sharing one unified protocol for fair, reproducible merging.</p>
               </div>
               <div class="tk-pane" data-tk-pane="fullstack" hidden>
                 <div class="tk-strip">
-                  <span class="tk-signal-pill"><i></i>Dense + 6 MoE</span>
-                  <span class="tk-signal-pill"><i></i>Zero-Copy LoRA</span>
-                  <span class="tk-signal-pill"><i></i>60× SparseDelta</span>
-                  <span class="tk-signal-pill"><i></i>Router / Vision Guard</span>
-                  <span class="tk-signal-pill"><i></i>HF + GGUF</span>
+                  <span class="tk-signal-pill"><i></i>Qwen3.5 / Qwen4 / Gemma-4</span>
+                  <span class="tk-signal-pill"><i></i><span data-zh="视觉通路自动保护">Vision Isolation</span></span>
+                  <span class="tk-signal-pill"><i></i><span data-zh="MoE 路由保护">MoE Router Guard</span></span>
+                  <span class="tk-signal-pill"><i></i><span data-zh="低显存流式融合">Streaming Low-VRAM</span></span>
                 </div>
+                <p class="tk-center-desc" data-zh="自动适配模型结构与敏感模块，百亿超大模型也能在常规卡上稳健融合。">Structure-aware protection &amp; streaming execution scale smoothly from edge to 100B+ MoE.</p>
               </div>
               <div class="tk-pane" data-tk-pane="oneclick" hidden>
-                <div class="tk-cli-box">
-                  <code id="tk-oneclick-cli">$ python scripts/merge.py <b>--baseline</b> calibflow <b>--base</b> Qwen/Qwen3.5-9B <b>--expert</b> ...</code>
-                  <button type="button" class="copy" data-copy="tk-oneclick-cli" data-zh="复制">Copy</button>
+                <div class="tk-strip">
+                  <span class="tk-step-pill is-base" data-zh="选定模型">Pick Models</span>
+                  <span class="tk-step-arrow">→</span>
+                  <span class="tk-step-pill" data-zh="自动筹备">Auto Prep</span>
+                  <span class="tk-step-arrow">→</span>
+                  <span class="tk-step-pill is-glow" data-zh="一键融合">Auto Merge</span>
+                  <span class="tk-step-arrow">→</span>
+                  <span class="tk-step-pill is-next" data-zh="标准导出">Export</span>
                 </div>
-                <div class="tk-oneclick-sub">
-                  <span class="tk-step-pill is-glow">Auto-Merge SKILL.md</span>
-                  <span class="tk-step-pill" data-zh="4 套开箱 Preset">4 Ready Presets</span>
-                  <span class="tk-step-pill">207+ Tests · SHA-256</span>
-                </div>
+                <p class="tk-center-desc" data-zh="无需编写胶水代码，也方便科研与工程团队按需二次扩展。">Zero glue code required — cleanly extensible for custom backbones and new methods.</p>
               </div>
             </div>
             <div class="tk-conduit-v" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16"/><path d="m7 15 5 5 5-5"/></svg></div>
             <div class="tk-conduit" aria-hidden="true">
-              <svg viewBox="0 0 86 192" width="86" height="192">
-                <path id="tk-out-1" class="tk-rail" d="M 0 74 C 42 74, 44 29, 86 29"/>
-                <path id="tk-out-2" class="tk-rail" d="M 0 96 L 86 96"/>
-                <path id="tk-out-3" class="tk-rail" d="M 0 118 C 42 118, 44 163, 86 163"/>
-                <path class="tk-flow d2" d="M 0 74 C 42 74, 44 29, 86 29"/>
-                <path class="tk-flow d3" d="M 0 96 L 86 96"/>
-                <path class="tk-flow" d="M 0 118 C 42 118, 44 163, 86 163"/>
+              <svg viewBox="0 0 74 204" width="74" height="204">
+                <path id="tk-out-1" class="tk-rail" d="M 0 78 C 36 78, 38 31, 74 31"/>
+                <path id="tk-out-2" class="tk-rail" d="M 0 102 L 74 102"/>
+                <path id="tk-out-3" class="tk-rail" d="M 0 126 C 36 126, 38 173, 74 173"/>
+                <path class="tk-flow d2" d="M 0 78 C 36 78, 38 31, 74 31"/>
+                <path class="tk-flow d3" d="M 0 102 L 74 102"/>
+                <path class="tk-flow" d="M 0 126 C 36 126, 38 173, 74 173"/>
                 <circle class="tk-orb" r="5.5"><animateMotion dur="1.55s" begin="0.26s" repeatCount="indefinite"><mpath href="#tk-out-1"/></animateMotion></circle>
                 <circle class="tk-orb-trail" r="3.1"><animateMotion dur="1.55s" begin="0.38s" repeatCount="indefinite"><mpath href="#tk-out-1"/></animateMotion></circle>
                 <circle class="tk-orb" r="5.5"><animateMotion dur="1.55s" begin="0.78s" repeatCount="indefinite"><mpath href="#tk-out-2"/></animateMotion></circle>
@@ -1715,26 +1765,72 @@ footer .footer-links .button { min-height: 30px; padding: 4px 11px; font-size: 1
                 <circle class="tk-orb-trail" r="3.1"><animateMotion dur="1.55s" begin="1.42s" repeatCount="indefinite"><mpath href="#tk-out-3"/></animateMotion></circle>
               </svg>
             </div>
-            <div class="tk-col tk-col-out">
+            <div class="tk-col tk-col-out" data-tk-col="frontier">
               <div class="tk-node">
-                <span class="tk-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg></span>
+                <span class="tk-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 20 6v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-3Z"/><path d="m9 12 2 2 4-4"/></svg></span>
                 <div class="tk-node-text">
-                  <span class="tk-node-title" data-zh="HF BF16 + GGUF">HF BF16 + GGUF</span>
-                  <span class="tk-node-sub" data-zh="零推理额外开销">Zero Overhead</span>
+                  <span class="tk-node-title" data-zh="通用能力不遗忘">Zero Forgetting</span>
+                  <span class="tk-node-sub" data-zh="锚定基座分布，通用指标稳健反超">Anchors to base to keep &amp; lift general skills</span>
                 </div>
               </div>
               <div class="tk-node">
-                <span class="tk-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/><path d="M5 19h4M17 17v4M15 19h4"/></svg></span>
+                <span class="tk-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></svg></span>
                 <div class="tk-node-text">
-                  <span class="tk-node-title" data-zh="Auto-Merge Agent">Auto-Merge Agent</span>
-                  <span class="tk-node-sub">SKILL.md · configs/</span>
+                  <span class="tk-node-title" data-zh="多专家强吸收">High Absorption</span>
+                  <span class="tk-node-sub" data-zh="缓解多领域冲突，兼得通用与垂类涨点">Resolves conflicts across diverse experts</span>
+                </div>
+              </div>
+              <div class="tk-node">
+                <span class="tk-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19h16M7 15v-5M12 15V7M17 15v-8"/></svg></span>
+                <div class="tk-node-text">
+                  <span class="tk-node-title" data-zh="科研公平对比">Fair Benchmarking</span>
+                  <span class="tk-node-sub" data-zh="一站式横向评测 17+ 方法，迭代更高效">Compare all 17+ solvers side by side</span>
+                </div>
+              </div>
+            </div>
+            <div class="tk-col tk-col-out" data-tk-col="fullstack" hidden>
+              <div class="tk-node">
+                <span class="tk-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z"/></svg></span>
+                <div class="tk-node-text">
+                  <span class="tk-node-title" data-zh="通用能力跃升">General Boost</span>
+                  <span class="tk-node-sub" data-zh="推理、代码、指令与多模态理解全面增强">Stronger reasoning, code, chat &amp; vision</span>
+                </div>
+              </div>
+              <div class="tk-node">
+                <span class="tk-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></span>
+                <div class="tk-node-text">
+                  <span class="tk-node-title" data-zh="垂类按需拼装">Vertical Specialists</span>
+                  <span class="tk-node-sub" data-zh="具身、机器人、医疗、安全、OCR 自由组合">Mix embodied, robotics, medical &amp; OCR</span>
+                </div>
+              </div>
+              <div class="tk-node">
+                <span class="tk-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+                <div class="tk-node-text">
+                  <span class="tk-node-title" data-zh="零推理额外开销">Zero Overhead</span>
+                  <span class="tk-node-sub" data-zh="不改网络结构，保持与原基座同等速度">Identical architecture &amp; serving latency</span>
+                </div>
+              </div>
+            </div>
+            <div class="tk-col tk-col-out" data-tk-col="oneclick" hidden>
+              <div class="tk-node">
+                <span class="tk-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5M12 22V12"/></svg></span>
+                <div class="tk-node-text">
+                  <span class="tk-node-title" data-zh="标准格式直出">Standard HF &amp; GGUF</span>
+                  <span class="tk-node-sub" data-zh="原生导出标准 Hugging Face 与 GGUF 权重">Exports standard HF weights &amp; GGUF</span>
+                </div>
+              </div>
+              <div class="tk-node">
+                <span class="tk-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h9l-1 8 10-12h-9l1-8Z"/></svg></span>
+                <div class="tk-node-text">
+                  <span class="tk-node-title" data-zh="推理引擎即插即用">Drop-in Serving</span>
+                  <span class="tk-node-sub" data-zh="无缝对接 vLLM · SGLang · llama.cpp · Ollama">Runs natively on vLLM, SGLang &amp; Ollama</span>
                 </div>
               </div>
               <div class="tk-node">
                 <span class="tk-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg></span>
                 <div class="tk-node-text">
-                  <span class="tk-node-title" data-zh="207+ 测试 · SHA-256">207+ Tests · SHA-256</span>
-                  <span class="tk-node-sub" data-zh="流式低显存 · 审计">Streaming · Verified</span>
+                  <span class="tk-node-title" data-zh="完整过程留痕">Reproducible Runs</span>
+                  <span class="tk-node-sub" data-zh="自动沉淀配置与融合报告，便于团队复现">Saves clean configs &amp; run summaries</span>
                 </div>
               </div>
             </div>
@@ -1742,16 +1838,16 @@ footer .footer-links .button { min-height: 30px; padding: 4px 11px; font-size: 1
         </div>
         <div class="tk-foot">
           <div class="tk-foot-left">
-            <span class="evolve-live" data-zh="持续演进更新">Continuously Evolving</span>
+            <span class="evolve-live" data-zh="持续开源演进">Continuously Evolving</span>
             <div class="tk-timeline">
               <span class="evolve-step">Qwen3.5</span>
               <span class="tk-rail-link" aria-hidden="true"></span>
               <span class="evolve-step is-now">Qwen4 / 3.8-Flash MoE</span>
               <span class="tk-rail-link d2" aria-hidden="true"></span>
-              <span class="evolve-step is-next" data-zh="Gemma-4 &amp; 社区 PR">Gemma-4 &amp; PRs</span>
+              <span class="evolve-step is-next" data-zh="Gemma-4 &amp; 更多开源家族">Gemma-4 &amp; More</span>
             </div>
           </div>
-          <a class="button btn-gh" href="https://github.com/inclusionAI/Uni-merge" target="_blank" rel="noopener noreferrer" data-zh="前往 GitHub 查看完整工具箱 ↗">Explore Toolkit on GitHub ↗</a>
+          <a class="button btn-gh" href="https://github.com/inclusionAI/Uni-merge" target="_blank" rel="noopener noreferrer" data-zh="前往 GitHub 查看代码库 ↗">Explore Toolkit on GitHub ↗</a>
         </div>
       </div>
     </div>
@@ -12682,8 +12778,8 @@ const agentStages=[
   },
   {
     num:"04",
-    title:["Unified Export","一键融合与安全交付"],
-    desc:["Unified BF16 / GGUF weights · SHA-256 integrity audit","输出统一 BF16 / GGUF 权重 · SHA-256 完整性核验"]
+    title:["Unified Export","一键融合与标准交付"],
+    desc:["Standard HF BF16 & GGUF weights · Ready for vLLM & Ollama","输出标准 HF / GGUF 权重 · 即插即用部署"]
   }
 ];
 let completedSteps=0;
@@ -13948,15 +14044,15 @@ function initRecipePlayback(){
 const TOOLKIT_PILLARS=[
   {
     id:"frontier",
-    title:["Uni-merge Core · Frontier Solvers","Uni-merge 融合核心 · 持续自研前沿"]
+    title:["17+ Unified Solvers · Always Frontier","17+ 统一融合算法 · 持续演进"]
   },
   {
     id:"fullstack",
-    title:["Uni-merge Core · Full-Stack Coverage","Uni-merge 融合核心 · 全栈极全兼容"]
+    title:["Universal Engine · Built for Any Backbone","全架构兼容引擎 · 无模型壁垒"]
   },
   {
     id:"oneclick",
-    title:["Uni-merge Core · One-Click Access","Uni-merge 融合核心 · 一键快速接入"]
+    title:["Effortless Workflow · Ready to Deploy","极简工作流 · 开箱即部署"]
   }
 ];
 let toolkitModeIndex=0;
@@ -13967,6 +14063,9 @@ function renderToolkitDiagram(){
   canvas.dataset.mode=pillar.id;
   $("tk-pillars").querySelectorAll("[data-tk-pillar]").forEach((btn,i)=>
     btn.setAttribute("aria-pressed",String(i===toolkitModeIndex)));
+  canvas.querySelectorAll("[data-tk-col]").forEach(col=>{
+    col.hidden=col.dataset.tkCol!==pillar.id;
+  });
   canvas.querySelectorAll("[data-tk-pane]").forEach(pane=>{
     pane.hidden=pane.dataset.tkPane!==pillar.id;
   });
