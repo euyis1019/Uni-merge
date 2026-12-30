@@ -1,0 +1,58 @@
+{
+  "calibration": {
+    "repo": "inclusionAI/MergeBench-VL",
+    "revision": "29410ca8eb4ec4bf3c3ae2928085133a52b1659a",
+    "sha256": {
+      "validation_dataset/Qwen3.5-9B/1k/chart.jsonl": "936b080ed554dcc251d5bed9312f5f9de568b7dc8416d05b4f435c35293bc9f5",
+      "validation_dataset/Qwen3.5-9B/1k/embodied.jsonl": "9b5bd531ae665fd4d8c78160162bb4ec6f950d3ad6353e6e87cb13a58cc79a03",
+      "validation_dataset/Qwen3.5-9B/1k/grounding.jsonl": "144873f67c0455cb830519831a64295f9b71ccd4cd922a256c8178c9bcd12689",
+      "validation_dataset/Qwen3.5-9B/1k/gui.jsonl": "baf4007d029fc91c5bb62a3757f420b76ee3e5dd0f41b41351a15a1e7cea50ae",
+      "validation_dataset/Qwen3.5-9B/1k/ocr.jsonl": "85bef2ee0929022522e728dd98366a42b8eae4239ce13746d766cf26a888df86",
+      "validation_dataset/Qwen3.5-9B/1k/vqa.jsonl": "7329f835c34a991e5fc7b94bdfc95b5c21c3fa85b270f9c71489ad1453cc36c4",
+      "validation_dataset/Qwen3.5-9B/3k/chart.jsonl": "94311d7b7d1ea345c29bb300060d05069595d149853e0e0ecc469d9333400b5f",
+      "validation_dataset/Qwen3.5-9B/3k/embodied.jsonl": "01b2cf667aad7ba7a7c1a4897443c97f224c2e1c92272f9a89b85bcf393edbf8",
+      "validation_dataset/Qwen3.5-9B/3k/grounding.jsonl": "ca51112bde80db253e969ac04a2f4e29a46837ce85fc5e897bf90afe7da006cb",
+      "validation_dataset/Qwen3.5-9B/3k/gui.jsonl": "9d8848a6e60cc340bc6e3000fd56d4c1d47ef84653f2350c2e1539885b8e9a4d",
+      "validation_dataset/Qwen3.5-9B/3k/ocr.jsonl": "20a3bb833d952e6b6da46bbe41c79a79cb9577ba42b80043ea7572721d05e3e9",
+      "validation_dataset/Qwen3.5-9B/3k/vqa.jsonl": "a5a808807b39914277ff4bd7ea9f76ff3483cecbe50d504dde9f94a32eb89aec",
+      "validation_dataset/image.zip": "e61f69c51e64d17272e063c127058300d03286fbe38c156a8f5b169892e14679"
+    }
+  },
+  "tests": [
+    {
+      "split": "RefCOCO UNC testA",
+      "repo": "jxu124/refcoco-benchmark",
+      "revision": "2f2f892835bbf44b4db81f1c4ad6d46a3e9e4359",
+      "path": "data/refcoco_unc_testA-00000-of-00001-fb1cac930bec2ffc.parquet",
+      "sha256": "09525d3e69ee120144542b8f37c8d9756c9e1f283479bca894962c22c7680446"
+    },
+    {
+      "split": "RefCOCO UNC testB",
+      "repo": "jxu124/refcoco-benchmark",
+      "revision": "2f2f892835bbf44b4db81f1c4ad6d46a3e9e4359",
+      "path": "data/refcoco_unc_testB-00000-of-00001-c2632bb854441e46.parquet",
+      "sha256": "a4b54404b5bcce31eff08e8e58bbab4a053725630e6ad96be6dd6eb3a0df657e"
+    },
+    {
+      "split": "ChartQA test",
+      "repo": "HuggingFaceM4/ChartQA",
+      "revision": "b605b6e08b57faf4359aeb2fe6a3ca595f99b6c5",
+      "path": "data/test-00000-of-00001-e2cd0b7a0f9eb20d.parquet",
+      "sha256": "efcf31333368c485eb569ec7bd4cc3694bd0e8e1a06c503124b51d27c924491d"
+    },
+    {
+      "split": "OK-VQA test",
+      "repo": "lmms-lab-encoder/OK-VQA",
+      "revision": "c9f858961f4095a9aeef615057b0822cce967096",
+      "path": "data/val2014-00000-of-00002.parquet",
+      "sha256": "2283adb5cf7030fea709892102b3180dfc6f3a7a64cc68d798e5c31916907e4f"
+    },
+    {
+      "split": "OK-VQA test",
+      "repo": "lmms-lab-encoder/OK-VQA",
+      "revision": "c9f858961f4095a9aeef615057b0822cce967096",
+      "path": "data/val2014-00001-of-00002.parquet",
+      "sha256": "208d970081399c0fd5e9f4c1a13839d5e77d75819dc6b5c028d5619db987440d"
+    }
+  ]
+}

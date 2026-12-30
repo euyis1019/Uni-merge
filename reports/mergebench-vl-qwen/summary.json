@@ -1,0 +1,47 @@
+{
+  "by_split": {
+    "ChartQA test": {
+      "byte_identical_images": 0,
+      "calibration_rows": 2,
+      "distinct_images": 2,
+      "image_pairs": 4,
+      "test_rows": 4
+    },
+    "OK-VQA test": {
+      "byte_identical_images": 3,
+      "calibration_rows": 3,
+      "distinct_images": 3,
+      "image_pairs": 3,
+      "test_rows": 3
+    },
+    "RefCOCO UNC testA": {
+      "byte_identical_images": 7,
+      "calibration_rows": 10,
+      "distinct_images": 7,
+      "image_pairs": 10,
+      "test_rows": 7
+    },
+    "RefCOCO UNC testB": {
+      "byte_identical_images": 36,
+      "calibration_rows": 42,
+      "distinct_images": 36,
+      "image_pairs": 42,
+      "test_rows": 36
+    }
+  },
+  "byte_identical_images": 46,
+  "calibration_rows": 57,
+  "distinct_images": 48,
+  "image_pairs": 59,
+  "scanned": {
+    "calibration_rows": 24144,
+    "distinct_calibration_images": 31771,
+    "test_rows_by_split": {
+      "ChartQA test": 2500,
+      "OK-VQA test": 5046,
+      "RefCOCO UNC testA": 750,
+      "RefCOCO UNC testB": 750
+    }
+  },
+  "test_rows": 50
+}
