@@ -19,23 +19,20 @@
 </p>
 
 <p>
-  <a href="https://www.inclusion-ai.org/Uni-merge/"><img src="https://img.shields.io/badge/Project%20Page-Live%20Hub-0d9488?style=flat-square&logo=googlechrome&logoColor=white" alt="项目主页"></a>
-  <a href="#methods"><img src="https://img.shields.io/badge/Merge%20Toolkit-17%20Baselines-4f46e5?style=flat-square&logo=pytorch&logoColor=white" alt="Merge Toolkit · 17 Baselines"></a>
-  <a href="https://arxiv.org/abs/2612.38977"><img src="https://img.shields.io/badge/CalibFlow-arXiv%3A2612.38977-b91c1c?style=flat-square&logo=arxiv&logoColor=white" alt="CalibFlow 技术报告 · arXiv:2612.38977"></a>
-  <a href="https://arxiv.org/abs/2612.44671"><img src="https://img.shields.io/badge/ModuleFit-arXiv%3A2612.44671-b91c1c?style=flat-square&logo=arxiv&logoColor=white" alt="ModuleFit 技术报告 · arXiv:2612.44671"></a>
-  <a href="https://huggingface.co/inclusionAI/MergeBench-VL"><img src="https://img.shields.io/badge/Benchmark-MergeBench--VL-0f766e?style=flat-square&logo=huggingface&logoColor=white" alt="融合基准 · MergeBench-VL"></a>
-  <a href="https://huggingface.co/collections/inclusionAI/uni-merge"><img src="https://img.shields.io/badge/HuggingFace-9%20Models%20(%2BGGUF)-fbbf24?style=flat-square&logo=huggingface&logoColor=111827" alt="HuggingFace 模型合集"></a>
-  <a href="#agent-auto-merge"><img src="https://img.shields.io/badge/Agent-Auto--Merge%20Skill-0ea5e9?style=flat-square" alt="Agent 一键融合技能"></a>
-  <a href="mailto:yelan.lj@antgroup.com"><img src="https://img.shields.io/badge/Contact%20Jun%20Lan-yelan.lj%40antgroup.com-0d9488?style=flat-square&logo=gmail&logoColor=white" alt="联系作者 · Jun Lan"></a>
-  <a href="mailto:yanhong.sjtu@gmail.com"><img src="https://img.shields.io/badge/Contact%20Yan%20Hong-yanhong.sjtu%40gmail.com-0d9488?style=flat-square&logo=gmail&logoColor=white" alt="联系作者 · Yan Hong"></a>
+  <a href="https://www.inclusion-ai.org/Uni-merge/"><img src="https://img.shields.io/badge/Project%20Page-Live%20Hub-1E4D9B?style=flat-square&logo=googlechrome&logoColor=white" alt="项目主页"></a>
+  <a href="https://huggingface.co/collections/inclusionAI/uni-merge"><img src="https://img.shields.io/badge/HuggingFace-Models%20%26%20Bench-fbbf24?style=flat-square&logo=huggingface&logoColor=111827" alt="HuggingFace 模型合集"></a>
+  <a href="#research-benchmark"><img src="https://img.shields.io/badge/Papers-arXiv-b91c1c?style=flat-square&logo=arxiv&logoColor=white" alt="论文列表"></a>
+  <a href="#contact"><img src="https://img.shields.io/badge/Contact-Team-0d9488?style=flat-square&logo=gmail&logoColor=white" alt="联系作者"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-475569?style=flat-square" alt="Apache-2.0 协议"></a>
 </p>
 
 <p>
   <a href="#news"><strong>🔥 动态</strong></a> ·
   <a href="#models"><strong>📦 开源模型</strong></a> ·
-  <a href="#methods"><strong>🧰 Merge Toolkit</strong></a> ·
+  <a href="#methods"><strong>🧰 工具箱</strong></a> ·
   <a href="#research-benchmark"><strong>📚 论文与基准</strong></a> ·
-  <a href="#quick-start"><strong>⚡ 快速开始</strong></a>
+  <a href="#quick-start"><strong>⚡ 快速开始</strong></a> ·
+  <a href="#contact"><strong>📬 联系作者</strong></a>
 </p>
 
 </div>
@@ -663,6 +660,7 @@ python scripts/merge.py \
 
 Uni-merge 建立在模型融合领域的前沿研究及开源 PyTorch、Hugging Face Transformers、Safetensors、Qwen 与 Gemma 生态之上。衷心感谢所有被集成算法与开源专家模型的原作者——特别感谢腾讯微信 AI 团队的 **[WePM: Hierarchical Conflict Reconciliation for Unified MLLMs](https://arxiv.org/abs/2611.27365)**（WePocketModel，参与构成我们 2B 与 4B 的 General-10in1 及 DomainMix-16in1 融合系列）。各基线的原始论文与上游出处均记录在对应后端的 `UPSTREAM.json` 文件中。
 
+<a id="contact"></a>
 <a id="contact"></a>
 ## 📬 联系作者
 

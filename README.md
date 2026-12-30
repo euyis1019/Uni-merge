@@ -19,23 +19,20 @@
 </p>
 
 <p>
-  <a href="https://www.inclusion-ai.org/Uni-merge/"><img src="https://img.shields.io/badge/Project%20Page-Live%20Hub-0d9488?style=flat-square&logo=googlechrome&logoColor=white" alt="Project Page"></a>
-  <a href="#methods"><img src="https://img.shields.io/badge/Merge%20Toolkit-17%20Baselines-4f46e5?style=flat-square&logo=pytorch&logoColor=white" alt="Merge Toolkit · 17 Baselines"></a>
-  <a href="https://arxiv.org/abs/2612.38977"><img src="https://img.shields.io/badge/CalibFlow-arXiv%3A2612.38977-b91c1c?style=flat-square&logo=arxiv&logoColor=white" alt="CalibFlow Technical Report · arXiv:2612.38977"></a>
-  <a href="https://arxiv.org/abs/2612.44671"><img src="https://img.shields.io/badge/ModuleFit-arXiv%3A2612.44671-b91c1c?style=flat-square&logo=arxiv&logoColor=white" alt="ModuleFit Technical Report · arXiv:2612.44671"></a>
-  <a href="https://huggingface.co/inclusionAI/MergeBench-VL"><img src="https://img.shields.io/badge/Benchmark-MergeBench--VL-0f766e?style=flat-square&logo=huggingface&logoColor=white" alt="Benchmark · MergeBench-VL"></a>
-  <a href="https://huggingface.co/collections/inclusionAI/uni-merge"><img src="https://img.shields.io/badge/HuggingFace-9%20Models%20(%2BGGUF)-fbbf24?style=flat-square&logo=huggingface&logoColor=111827" alt="HuggingFace Collection"></a>
-  <a href="#agent-auto-merge"><img src="https://img.shields.io/badge/Agent-Auto--Merge%20Skill-0ea5e9?style=flat-square" alt="Agent · Auto-Merge Skill"></a>
-  <a href="mailto:yelan.lj@antgroup.com"><img src="https://img.shields.io/badge/Contact%20Jun%20Lan-yelan.lj%40antgroup.com-0d9488?style=flat-square&logo=gmail&logoColor=white" alt="Contact · Jun Lan"></a>
-  <a href="mailto:yanhong.sjtu@gmail.com"><img src="https://img.shields.io/badge/Contact%20Yan%20Hong-yanhong.sjtu%40gmail.com-0d9488?style=flat-square&logo=gmail&logoColor=white" alt="Contact · Yan Hong"></a>
+  <a href="https://www.inclusion-ai.org/Uni-merge/"><img src="https://img.shields.io/badge/Project%20Page-Live%20Hub-1E4D9B?style=flat-square&logo=googlechrome&logoColor=white" alt="Project Page"></a>
+  <a href="https://huggingface.co/collections/inclusionAI/uni-merge"><img src="https://img.shields.io/badge/HuggingFace-Models%20%26%20Bench-fbbf24?style=flat-square&logo=huggingface&logoColor=111827" alt="HuggingFace Collection"></a>
+  <a href="#research-benchmark"><img src="https://img.shields.io/badge/Papers-arXiv-b91c1c?style=flat-square&logo=arxiv&logoColor=white" alt="Papers"></a>
+  <a href="#contact"><img src="https://img.shields.io/badge/Contact-Team-0d9488?style=flat-square&logo=gmail&logoColor=white" alt="Contact"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0-475569?style=flat-square" alt="Apache-2.0 License"></a>
 </p>
 
 <p>
   <a href="#news"><strong>🔥 News</strong></a> ·
   <a href="#models"><strong>📦 Models</strong></a> ·
-  <a href="#methods"><strong>🧰 Merge Toolkit</strong></a> ·
-  <a href="#research-benchmark"><strong>📚 Research &amp; Benchmark</strong></a> ·
-  <a href="#quick-start"><strong>⚡ Quick Start</strong></a>
+  <a href="#methods"><strong>🧰 Toolkit</strong></a> ·
+  <a href="#research-benchmark"><strong>📚 Papers &amp; Benchmark</strong></a> ·
+  <a href="#quick-start"><strong>⚡ Quick Start</strong></a> ·
+  <a href="#contact"><strong>📬 Contact</strong></a>
 </p>
 
 </div>
@@ -661,6 +658,7 @@ If you use CalibFlow, Uni-merge, or the MergeBench-VL expert suite, please cite 
 
 Uni-merge builds on the model merging literature and the open-source PyTorch, Hugging Face Transformers, Safetensors, Qwen, and Gemma ecosystems. We warmly thank the authors of the merging methods and community specialist checkpoints integrated here — including **[WePM: Hierarchical Conflict Reconciliation for Unified MLLMs](https://arxiv.org/abs/2611.27365)** (WePocketModel, WeChat AI, Tencent), which serves as a multimodal specialist in our 2B and 4B General-10in1 and DomainMix-16in1 suites. Original method references and implementation provenance are recorded in the backend `UPSTREAM.json` files.
 
+<a id="contact"></a>
 <a id="contact"></a>
 ## 📬 Contact
 
