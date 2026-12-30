@@ -21,7 +21,7 @@ QWEN4_MOE_MODEL_TYPES = ('qwen4_moe', 'qwen4_exp')
 QWEN_VLM_MOE_MODEL_TYPES = ('qwen3_5_moe', 'qwen3_vl_moe', 'qwen4_moe', 'qwen4_exp')
 QWEN_TEXT_MOE_MODEL_TYPES = ('qwen3_moe', 'qwen2_moe')
 QWEN_MOE_MODEL_TYPES = QWEN_VLM_MOE_MODEL_TYPES + QWEN_TEXT_MOE_MODEL_TYPES
-GEMMA4_MODEL_TYPES = ('gemma4_unified', 'gemma4')
+GEMMA4_MODEL_TYPES = ('gemma4_unified', 'gemma4', 'gemma4_text')
 SUPPORTED_SMB_MODEL_TYPES = ('qwen3_5', *GEMMA4_MODEL_TYPES, *QWEN_MOE_MODEL_TYPES)
 
 
@@ -178,6 +178,11 @@ def _resolve_model_class(model_type):
         if cls is not None:
             return cls
         return getattr(transformers, 'AutoModelForImageTextToText', transformers.AutoModel)
+    if model_type == 'gemma4_text':
+        cls = getattr(transformers, 'Gemma4ForCausalLM', None)
+        if cls is not None:
+            return cls
+        return getattr(transformers, 'AutoModelForCausalLM', transformers.AutoModel)
     raise ValueError(f'unsupported model_type for SMB adapter: {model_type}')
 
 
@@ -525,8 +530,15 @@ def gemma4_layer_kwargs(model, module, h, kw, device):
     """Refresh per-layer causal/sliding attention mask and RoPE for hybrid Gemma-4 layers."""
     kw['past_key_values'] = None
     kw['use_cache'] = False
-    layer_type = getattr(module, 'layer_type', getattr(module, 'attention_type', None))
     text_cfg = getattr(model.config, 'text_config', model.config)
+    layer_type = getattr(module, 'layer_type', getattr(module, 'attention_type', None))
+    if layer_type is None:
+        lidx = getattr(module, 'layer_idx', getattr(getattr(module, 'self_attn', None), 'layer_idx', None))
+        ltypes = getattr(text_cfg, 'layer_types', None)
+        if lidx is not None and ltypes and 0 <= int(lidx) < len(ltypes):
+            layer_type = ltypes[int(lidx)]
+        elif hasattr(getattr(module, 'self_attn', None), 'is_sliding'):
+            layer_type = 'sliding_attention' if module.self_attn.is_sliding else 'full_attention'
     pos_ids = kw.get('position_ids')
     if pos_ids is None:
         pos_ids = torch.arange(h.shape[1], device=device, dtype=torch.long).unsqueeze(0)
@@ -544,14 +556,18 @@ def gemma4_layer_kwargs(model, module, h, kw, device):
         pass
     lm, _ = _language_model_and_prefix(model)
     if layer_type == 'sliding_attention' and hasattr(lm, 'rotary_emb_local'):
-        kw['position_embeddings'] = lm.rotary_emb_local(h, pos_ids)
+        rdev = next((b.device for b in lm.rotary_emb_local.buffers()), device)
+        kw['position_embeddings'] = tree_to(lm.rotary_emb_local(h.to(rdev), pos_ids.to(rdev)), device)
     elif hasattr(lm, 'rotary_emb'):
         rotary = lm.rotary_emb
         sig = inspect.signature(rotary.forward)
         if 'layer_type' in sig.parameters and layer_type is not None:
-            kw['position_embeddings'] = rotary(h, pos_ids, layer_type=layer_type)
+            rdev = next((b.device for b in rotary.buffers()), device)
+            pe = rotary(h.to(rdev), pos_ids.to(rdev), layer_type=layer_type)
+            kw['position_embeddings'] = tree_to(pe, device)
         elif layer_type == 'full_attention' and hasattr(lm, 'rotary_emb_local'):
-            kw['position_embeddings'] = rotary(h, pos_ids)
+            rdev = next((b.device for b in rotary.buffers()), device)
+            kw['position_embeddings'] = tree_to(rotary(h.to(rdev), pos_ids.to(rdev)), device)
     return kw
 
 

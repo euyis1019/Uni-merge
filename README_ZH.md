@@ -281,6 +281,19 @@
 
 **CalibFlow** 在 CADS-Flow 两轮谱流的基础上引入零目标通用锚点 Gram 正则项：首轮求解估计各专家的功能残差，随后通过有界平滑 `smooth_tanh` 权重执行二轮求解。冻结基座激活载体还支持在超参扫描时安全复用经过校验的 Gram 统计。`lambda_gen` 默认为 `0`，设为正值时需传入独立的通用锚点校准文件。
 
+#### `CalibFlow` vs. `TR-CalibFlow` 选型与选专家速查
+
+**`TR-CalibFlow`**（Trust-Region CalibFlow，信赖域谱流）与标准 `CalibFlow` 共享同一求解核心（`--baseline calibflow`），核心差别在于开启相对范数信赖域截断（`--calibflow-trust-cap τ > 0`）与零初始化 Landweber 谱流（`--calibflow-init-mode zero`）：保留每个专家的更新方向，同时将异常大范数更新封顶在 `τ · ||W_base||_F` 以内，防止个别重训过猛的专家拉爆基座通用与安全边界：
+
+| 规模与场景 | 推荐算法 | 核心参数 | 选型依据 |
+| :--- | :--- | :--- | :--- |
+| **0.8B–2B 稠密高密度池（`K ≥ 12`）** | **`ModuleFit`** | `--baseline modulefit` | 线性 → 注意力 → FFN → 整块分层拟合，彻底避免小模型高密度坍塌（`K=16`）。 |
+| **0.8B–9B 稠密均衡池（`K ≤ 10`）** | **`CalibFlow`** | `--baseline calibflow --lambda-gen 1.0`（`trust_cap=0.0`） | 不限幅全油门释放专家增益，在更新幅度均衡的中小模型池中专长吸收上限最高。 |
+| **27B–31B 异构社区稠密池** | **`TR-CalibFlow`** | `--calibflow-init-mode zero --calibflow-trust-cap 0.35 --lambda-gen 1.0` | 驯服社区异构专家间高达 `185×` 的更新能量跨度，兼顾高吸收与通用稳定性。 |
+| **35B–125B+ 稀疏 MoE（256E–512E）** | **`TR-CalibFlow-MoE`** | `--calibflow-init-mode zero --calibflow-trust-cap 0.025 --lambda-gen 1.0 --calibflow-moe-lambda-ratio 1.0` | 叠加 3D 未路由切片保护（`α_{k,e}=0`）与 MoE 层同步安全锚点，杜绝路由漂移与安全擦除。 |
+
+> **选专家 5 步实战口诀**（完整 10 条铁律见 [`skills/unimerge-auto-merge/SKILL.md`](skills/unimerge-auto-merge/SKILL.md)）：**① 查血统与协议**（同基座/词表、Apache-2.0/MIT，剔除纯量化壳与去审查变体）→ **② 按规模定 $K$**（稠密 8–10、百 B MoE 5–8 宁缺毋滥）→ **③ 选正交单峰冠军**（每赛道只留 1 位相对 Base 有真增量的强专家，优先 Full BF16）→ **④ 配对冲平衡器**（长思考配 Anti-Slop/收口、Chart/OCR 保 GUI/Grounding、必留 **Safety 专家 + 通用安全零目标锚点** `λ_gen>0`）→ **⑤ 绑定 1:1 验收集**（同时追踪 Strict Absorption 与 Common-7/8 General Retention）。
+
 <a id="moe-support"></a>
 ### 🧩 稀疏 MoE 架构适配
 

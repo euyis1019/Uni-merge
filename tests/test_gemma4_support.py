@@ -226,6 +226,35 @@ class Gemma4SupportTests(unittest.TestCase):
         self.assertEqual(float(model.model.language_model.layers[0].last_kw["position_embeddings"][0][0, 0, 0]), 1.0)
         self.assertEqual(float(model.model.language_model.layers[1].last_kw["position_embeddings"][0][0, 0, 0]), 2.0)
 
+    def test_gemma4_layer_kwargs_resolves_layer_idx_and_is_sliding_without_layer_type(self):
+        """Transformers 5.5.4 Gemma4TextDecoderLayer omits .layer_type; resolve via layer_idx or is_sliding."""
+        class _DimAwareRotary(nn.Module):
+            def __init__(self):
+                super().__init__()
+                self.register_buffer("inv_freq", torch.ones(4))
+
+            def forward(self, h, position_ids, layer_type=None):
+                head_dim = 16 if layer_type == "full_attention" else 8
+                cos = torch.full((1, h.shape[1], head_dim), float(head_dim), device=h.device, dtype=h.dtype)
+                return cos, cos * 0.5
+
+        model = _FakeGemma4UnifiedModel(d_model=8, vocab=16)
+        model.config.model_type = "gemma4"
+        model.model.language_model.rotary_emb = _DimAwareRotary()
+        # Strip .layer_type from both layers to mirror Gemma4TextDecoderLayer in transformers 5.5.4
+        l0, l1 = model.model.language_model.layers[0], model.model.language_model.layers[1]
+        delattr(l0, "layer_type")
+        delattr(l1, "layer_type")
+        l0.layer_idx = 0
+        l1.self_attn.is_sliding = False  # fallback path when layer_idx is absent
+
+        h = torch.ones(1, 4, 8)
+        kw0 = adapter.gemma4_layer_kwargs(model, l0, h, {"position_ids": torch.arange(4).unsqueeze(0)}, torch.device("cpu"))
+        kw1 = adapter.gemma4_layer_kwargs(model, l1, h, {"position_ids": torch.arange(4).unsqueeze(0)}, torch.device("cpu"))
+        self.assertEqual(tuple(kw0["position_embeddings"][0].shape), (1, 4, 8))
+        self.assertEqual(tuple(kw1["position_embeddings"][0].shape), (1, 4, 16))
+        self.assertIn("gemma4_text", adapter.GEMMA4_MODEL_TYPES)
+
     def test_gemma4_encode_and_validate_without_image_grid_thw(self):
         from PIL import Image
 

@@ -281,6 +281,19 @@ Calibration budgets are per expert and configurable via `--samples-per-expert` (
 
 CalibFlow extends CADS-Flow-IRLS with a general-domain Gram regularizer whose target update is zero relative to the Base. A pilot spectral solve estimates specialist functional residuals. Robust, bounded smooth-tanh weights then determine a second solve. The frozen activation carrier makes it possible to reuse verified Gram statistics across runs with different solver settings. The default `lambda_gen` is 0, and a positive value requires an independent general-domain calibration source.
 
+#### `CalibFlow` vs. `TR-CalibFlow` & Expert Selection Guide
+
+**`TR-CalibFlow`** (Trust-Region CalibFlow) uses the exact same `--baseline calibflow` spectral flow core with a positive relative-norm Frobenius trust-region cap (`--calibflow-trust-cap τ > 0`) and zero-init Landweber flow (`--calibflow-init-mode zero`) — preserving every specialist's update direction while capping outlier update magnitudes to `τ · ||W_base||_F`:
+
+| Regime | Recommended Config | Key Flags | Rationale |
+| :--- | :--- | :--- | :--- |
+| **0.8B–2B Dense (high `K`)** | **`ModuleFit`** | `--baseline modulefit` | Hierarchical linear → attention → FFN → block fitting prevents compact-model collapse (`K=16`). |
+| **0.8B–9B Dense (`K ≤ 10`)** | **`CalibFlow`** | `--baseline calibflow --lambda-gen 1.0` (`trust_cap=0.0`) | Uncapped spectral flow maximizes specialist absorption when expert update norms are balanced. |
+| **27B–31B Heterogeneous Dense** | **`TR-CalibFlow`** | `--calibflow-init-mode zero --calibflow-trust-cap 0.35 --lambda-gen 1.0` | Tames heterogeneous community update energies (up to `185×` spread) without hurting generalist stability. |
+| **35B–125B+ Sparse-MoE** | **`TR-CalibFlow-MoE`** | `--calibflow-init-mode zero --calibflow-trust-cap 0.025 --lambda-gen 1.0 --calibflow-moe-lambda-ratio 1.0` | Adds 3D unrouted-slice protection (`α_{k,e}=0`) + MoE-level safety anchoring to prevent routing drift & safety erasure. |
+
+> **5-Step Expert Curation Checklist** (full 10 battle-tested rules in [`skills/unimerge-auto-merge/SKILL.md`](skills/unimerge-auto-merge/SKILL.md)): **(1) Lineage & license audit** (same base/vocab, Apache-2.0/MIT, reject quantized shells & uncensored/abliterated variants) → **(2) Scale-aware pool size** (`K=8–10` dense, `K=5–8` high-SNR for 100B+ MoE) → **(3) One orthogonal champion per domain** (verified positive delta over Base; prefer Full BF16 over `r=4` LoRA) → **(4) Pair counter-balancers** (pair long-CoT with concise/anti-slop, balance Chart/OCR with GUI/Grounding, always keep a **Safety expert + zero-target General/Safety Anchor** `λ_gen>0`) → **(5) 1:1 benchmark binding** (track both Strict Specialist Absorption and Common-7/8 General Retention).
+
 <a id="moe-support"></a>
 ### 🧩 Sparse-MoE Architecture Support
 
