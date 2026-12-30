@@ -1,7 +1,7 @@
 <div align="center">
 
 <a href="https://www.inclusion-ai.org/Uni-merge/">
-  <img src="docs/assets/unimerge-banner.png" alt="Uni-merge: 融合最强开源 LLM 与 MLLM，零重训持续进化" width="100%">
+  <img src="docs/assets/unimerge-banner-zh.png" alt="Uni-merge: 站在巨人肩膀上，零重训持续进化" width="100%">
 </a>
 
 <br>

@@ -1,7 +1,7 @@
 <div align="center">
 
 <a href="https://www.inclusion-ai.org/Uni-merge/">
-  <img src="docs/assets/unimerge-banner.png" alt="Uni-merge: Fuse the Best Open LLMs & MLLMs. Zero Retraining." width="100%">
+  <img src="docs/assets/unimerge-banner.png" alt="Uni-merge: Standing on Open Giants. Zero Retraining." width="100%">
 </a>
 
 <br>
