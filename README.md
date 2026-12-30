@@ -44,49 +44,26 @@
 <a id="news"></a>
 ## 🔥 News & Releases
 
-> **Release Cadence (`2026-12`)**: `Qwen3.5 Dense` → `MergeBench-VL` → `Qwen4-35B-A3B MoE` → `All-Scale GGUF` → **`Gemma-4 & 125B MoE LIVE`** · Synced with our [Project Page](https://www.inclusion-ai.org/Uni-merge/#releases)
+> **Continuously Releasing · `2026-12`** &nbsp;|&nbsp; `Qwen3.5 Dense` → `MergeBench-VL` → `Qwen4-35B-A3B MoE` → `All-Scale GGUF` → **`Gemma-4 & 125B MoE LIVE`** · [Project Page ↗](https://www.inclusion-ai.org/Uni-merge/#releases)
 
-<table width="100%">
-  <tr>
-    <td width="50%" valign="top">
-      <strong>📦 Models — 9 Open-Weight Models (+ Official GGUF)</strong>
-      <ul>
-        <li><strong>Qwen4-35B-A3B MoE 10-in-1</strong> (3 Full + 7 LoRA): All-19 <code>+2.51</code> · SecEval <code>+17.4</code> · C-Eval <code>+16.3</code></li>
-        <li><strong>Domain-Mix 16-in-1</strong> (0.8B–9B): 9B MATH-500 <code>+29.8</code> · EmbSpatial <code>+11.2</code></li>
-        <li><strong>General-10in1</strong> (0.8B–9B): 9B MATH-500 <code>+36.2</code> · LiveCode <code>+21.7</code> · All-scale in-repo <code>imatrix GGUF</code></li>
-      </ul>
-      <sub><a href="#models">Explore Models ↓</a> · <a href="#qwen4-moe-10in1">Qwen4 MoE ↓</a> · <a href="https://huggingface.co/collections/inclusionAI/uni-merge">HF Collection ↗</a></sub>
-    </td>
-    <td width="50%" valign="top">
-      <strong>🔬 Methods — Frontier Training-Free Merging Suite</strong>
-      <ul>
-        <li><strong>CalibFlow</strong>: General anchor (<code>λ_gen</code>) + 2-pass smooth IRLS, extended with <strong>TR-CalibFlow-MoE</strong> 3D sparse slicing</li>
-        <li><strong>CADS-Flow</strong>: Lightweight single-pass dual-subspace spectral flow with specialist data alone</li>
-        <li><strong>ModuleFit</strong>: 4-stage FP64 hierarchical activation fitting for high-conflict <strong>2B &amp; 0.8B</strong> merges</li>
-      </ul>
-      <sub><a href="https://arxiv.org/abs/2612.38977">CalibFlow Paper ↗</a> · <a href="https://arxiv.org/abs/2612.44671">ModuleFit Paper ↗</a> · <a href="#methods">Toolkit ↓</a></sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <strong>🧰 Toolkit — Full-Stack Engine &amp; Auto-Merge Agent</strong>
-      <ul>
-        <li><strong>19 Solvers</strong> (13 community + 6 in-house: CalibFlow, InvSpec, PythaFold, ModuleFit, CADS-Flow) across Dense &amp; <strong>6 MoE families</strong></li>
-        <li>Zero-copy <strong>Full + 3D MoE LoRA</strong> hybrid loading with <strong>60×+ SparseDelta</strong> lossless streaming</li>
-        <li><strong>Auto-Merge Agent</strong> (<code>SKILL.md</code>): license audit + answer-free calibration across <strong>9 domains</strong></li>
-      </ul>
-      <sub><a href="#moe-support">MoE Support ↓</a> · <a href="#quick-start">Quick Start ↓</a> · <a href="skills/unimerge-auto-merge/SKILL.md">Agent Skill ↗</a></sub>
-    </td>
-    <td width="50%" valign="top">
-      <strong>🧪 Benchmark — MergeBench-VL (12 Experts + Val Data)</strong>
-      <ul>
-        <li>Across <strong>6 MLLM domains</strong>: Qwen3.5-9B <code>69.22 → 81.48</code> (<code>+12.26</code>), Gemma-4-12B-IT <code>55.10 → 68.81</code> (<code>+13.71</code>)</li>
-        <li>Paired <code>1k / 3k / 256</code> calibration &amp; validation sets across <strong>34,269 shared images</strong> and <strong>25 reproducible evals</strong></li>
-      </ul>
-      <sub><a href="#research-benchmark">Papers &amp; Benchmark ↓</a> · <a href="https://huggingface.co/inclusionAI/MergeBench-VL">HF Hub ↗</a> · <a href="https://huggingface.co/inclusionAI/MergeBench-VL/blob/main/validation_dataset/README.md">Validation Data ↗</a></sub>
-    </td>
-  </tr>
-</table>
+#### ![MODELS](https://img.shields.io/badge/MODELS-NEW-0d9488?style=flat-square) &nbsp; 9 Open-Weight Models (+ Official imatrix GGUF)
+- **Qwen4-35B-A3B MoE 10-in-1** (3 Full + 7 LoRA): All-19 **`+2.51`** · SecEval **`+17.4`** · C-Eval **`+16.3`** — [Qwen4 MoE ↓](#qwen4-moe-10in1)
+- **Domain-Mix 16-in-1 (0.8B–9B)** General + Vertical: 9B MATH-500 **`+29.8`** · EmbSpatial **`+11.2`** — [Explore Models ↓](#models)
+- **General-10in1 (0.8B–9B)** Reasoning Boost: 9B MATH-500 **`+36.2`** · LiveCode **`+21.7`** · All-scale in-repo `imatrix GGUF` — [HF Collection ↗](https://huggingface.co/collections/inclusionAI/uni-merge)
+
+#### ![METHODS](https://img.shields.io/badge/METHODS-FRONTIER-1E4D9B?style=flat-square) &nbsp; Frontier Training-Free Merging Suite
+- **`CalibFlow`** & **`TR-CalibFlow-MoE`**: General anchor (`λ_gen`) + 2-pass smooth IRLS, natively extended with 3D sparse MoE slicing — [CalibFlow Paper ↗](https://arxiv.org/abs/2612.38977)
+- **`InvSpec`** & **`PythaFold`**: Quadruple-invariant single-Cholesky RDR-8 spectral solver + zero-Gram block-foldable nonlinear transport — [Toolkit ↓](#methods)
+- **`CADS-Flow`** & **`ModuleFit`**: Lightweight single-pass dual-subspace spectral flow + FP64 4-stage hierarchical fitting for high-conflict **2B & 0.8B** merges — [ModuleFit Paper ↗](https://arxiv.org/abs/2612.44671)
+
+#### ![TOOLKIT](https://img.shields.io/badge/TOOLKIT-FULL--STACK-334155?style=flat-square) &nbsp; Uni-merge Full-Stack Engine & Auto-Merge Agent
+- **`19 Solvers`** (13 community + 6 in-house) across Dense LLMs/MLLMs & **`6 MoE Families`** — [MoE Support ↓](#moe-support)
+- Zero-copy **Full + 3D MoE LoRA** hybrid loading with **`60×+ SparseDelta`** lossless streaming — [Quick Start ↓](#quick-start)
+- **`Auto-Merge Agent`** (`SKILL.md`): automated license audit and answer-free calibration packs across **9 domains** — [Agent Skill ↗](skills/unimerge-auto-merge/SKILL.md)
+
+#### ![BENCHMARK](https://img.shields.io/badge/BENCHMARK-VL-7c3aed?style=flat-square) &nbsp; MergeBench-VL (12 Experts + Validation Data)
+- Across **6 MLLM domains**: Qwen3.5-9B `69.22 → 81.48` (**`+12.26`**), Gemma-4-12B-IT `55.10 → 68.81` (**`+13.71`**) — [Papers & Benchmark ↓](#research-benchmark)
+- Paired `1k / 3k / 256` calibration & validation sets across **`34,269 shared images`** and **`25 reproducible evals`** — [HF Hub ↗](https://huggingface.co/inclusionAI/MergeBench-VL) · [Validation Data ↗](https://huggingface.co/inclusionAI/MergeBench-VL/blob/main/validation_dataset/README.md)
 
 <a id="models"></a>
 ## 📦 Released Checkpoints

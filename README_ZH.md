@@ -44,49 +44,26 @@
 <a id="news"></a>
 ## 🔥 发布动态
 
-> **发版节奏（`2026-12`）**：`Qwen3.5 Dense` → `MergeBench-VL` → `Qwen4-35B-A3B MoE` → `全尺寸 GGUF` → **`Gemma-4 & 125B MoE LIVE`** · 与[项目主页](https://www.inclusion-ai.org/Uni-merge/#releases)同步
+> **持续高频发布 · `2026-12`** &nbsp;|&nbsp; `Qwen3.5 Dense` → `MergeBench-VL` → `Qwen4-35B-A3B MoE` → `全尺寸 GGUF` → **`Gemma-4 & 125B MoE LIVE`** · [项目主页 ↗](https://www.inclusion-ai.org/Uni-merge/#releases)
 
-<table width="100%">
-  <tr>
-    <td width="50%" valign="top">
-      <strong>📦 融合模型 — 9 款开源模型（全系含官方 GGUF）</strong>
-      <ul>
-        <li><strong>Qwen4-35B-A3B MoE 十合一</strong>（3 全参 + 7 LoRA）：All-19 <code>+2.51</code> · SecEval <code>+17.4</code> · C-Eval <code>+16.3</code></li>
-        <li><strong>Domain-Mix 十六合一</strong>（0.8B–9B）：9B MATH-500 <code>+29.8</code> · EmbSpatial <code>+11.2</code></li>
-        <li><strong>General-10in1</strong>（0.8B–9B）：9B MATH-500 <code>+36.2</code> · LiveCode <code>+21.7</code> · 全系内置 <code>imatrix GGUF</code></li>
-      </ul>
-      <sub><a href="#models">查看模型 ↓</a> · <a href="#qwen4-moe-10in1">Qwen4 MoE ↓</a> · <a href="https://huggingface.co/collections/inclusionAI/uni-merge">HF 模型合集 ↗</a></sub>
-    </td>
-    <td width="50%" valign="top">
-      <strong>🔬 自研算法 — 前沿免训练融合算法族</strong>
-      <ul>
-        <li><strong>CalibFlow</strong>：通用锚点（<code>λ_gen</code>）+ 两轮平滑 IRLS，原生拓展 <strong>TR-CalibFlow-MoE</strong> 3D 稀疏切片融合</li>
-        <li><strong>CADS-Flow</strong>：仅需专家校准数据即可完成单轮轻量双子空间谱流</li>
-        <li><strong>ModuleFit</strong>：FP64 四级分层激活拟合，攻克 <strong>2B &amp; 0.8B</strong> 高冲突小模型融合</li>
-      </ul>
-      <sub><a href="https://arxiv.org/abs/2612.38977">CalibFlow 论文 ↗</a> · <a href="https://arxiv.org/abs/2612.44671">ModuleFit 论文 ↗</a> · <a href="#methods">工具箱 ↓</a></sub>
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" valign="top">
-      <strong>🧰 工具箱 — 全栈引擎 &amp; Auto-Merge Agent</strong>
-      <ul>
-        <li><strong>19 种融合算法</strong>（13 种社区经典 + 6 种自研：CalibFlow、InvSpec、PythaFold、ModuleFit、CADS-Flow），全栈支持 Dense 与 <strong>6 大 MoE 家族</strong></li>
-        <li>全参 + 3D MoE LoRA 零拷贝混合加载，搭配 <strong>60×+ SparseDelta</strong> 无损流式加载</li>
-        <li><strong>Auto-Merge Agent</strong>（<code>SKILL.md</code>）：自动审协议并构建 <strong>9 大领域</strong>无答案校准集</li>
-      </ul>
-      <sub><a href="#moe-support">MoE 适配 ↓</a> · <a href="#quick-start">快速开始 ↓</a> · <a href="skills/unimerge-auto-merge/SKILL.md">Agent 技能 ↗</a></sub>
-    </td>
-    <td width="50%" valign="top">
-      <strong>🧪 融合基准 — MergeBench-VL（12 专家 + 验证集）</strong>
-      <ul>
-        <li>横跨 <strong>6 大多模态领域</strong>：Qwen3.5-9B <code>69.22 → 81.48</code>（<code>+12.26</code>），Gemma-4-12B-IT <code>55.10 → 68.81</code>（<code>+13.71</code>）</li>
-        <li>每位专家配套 <code>1k / 3k / 256</code> 校准验证集，共享 <strong>34,269 张图像</strong>与 <strong>25 项可复现基线</strong></li>
-      </ul>
-      <sub><a href="#research-benchmark">论文与基准 ↓</a> · <a href="https://huggingface.co/inclusionAI/MergeBench-VL">HF 仓库 ↗</a> · <a href="https://huggingface.co/inclusionAI/MergeBench-VL/blob/main/validation_dataset/README.md">验证数据 ↗</a></sub>
-    </td>
-  </tr>
-</table>
+#### ![MODELS](https://img.shields.io/badge/MODELS-NEW-0d9488?style=flat-square) &nbsp; 9 款开源融合模型（全系含官方 imatrix GGUF）
+- **Qwen4-35B-A3B MoE 十合一**（3 全参 + 7 LoRA）：All-19 **`+2.51`** · SecEval **`+17.4`** · C-Eval **`+16.3`** — [Qwen4 MoE ↓](#qwen4-moe-10in1)
+- **Domain-Mix 十六合一（0.8B–9B）** 通用 + 垂类全能：9B MATH-500 **`+29.8`** · EmbSpatial **`+11.2`** — [查看模型 ↓](#models)
+- **General-10in1（0.8B–9B）** 深度推理跃升：9B MATH-500 **`+36.2`** · LiveCode **`+21.7`** · 全系内置 `imatrix GGUF` — [HF 模型合集 ↗](https://huggingface.co/collections/inclusionAI/uni-merge)
+
+#### ![METHODS](https://img.shields.io/badge/METHODS-FRONTIER-1E4D9B?style=flat-square) &nbsp; 自研前沿免训练融合算法族
+- **`CalibFlow`** 与 **`TR-CalibFlow-MoE`**：通用锚点（`λ_gen`）+ 两轮平滑 IRLS，原生拓展 3D 稀疏 MoE 切片融合 — [CalibFlow 论文 ↗](https://arxiv.org/abs/2612.38977)
+- **`InvSpec`** 与 **`PythaFold`**：四重不变单 Cholesky RDR-8 频谱求解器 + 零 Gram 块级可折叠非线性传输 — [工具箱 ↓](#methods)
+- **`CADS-Flow`** 与 **`ModuleFit`**：单轮轻量双子空间谱流 + FP64 四级分层激活拟合（专攻 **2B & 0.8B** 高冲突小模型）— [ModuleFit 论文 ↗](https://arxiv.org/abs/2612.44671)
+
+#### ![TOOLKIT](https://img.shields.io/badge/TOOLKIT-FULL--STACK-334155?style=flat-square) &nbsp; Uni-merge 全栈工具箱 & Auto-Merge Agent
+- **`19 种融合算法`**（13 种社区经典 + 6 种自研），全栈支持 Dense LLM/MLLM 与 **`6 大 MoE 家族`** — [MoE 适配 ↓](#moe-support)
+- 全参 + 3D MoE LoRA 零拷贝混合加载，搭配 **`60×+ SparseDelta`** 无损低显存流式加载 — [快速开始 ↓](#quick-start)
+- **`Auto-Merge Agent`**（`SKILL.md`）：自动审协议并构建 **9 大领域**严格无答案校准数据 — [Agent 技能 ↗](skills/unimerge-auto-merge/SKILL.md)
+
+#### ![BENCHMARK](https://img.shields.io/badge/BENCHMARK-VL-7c3aed?style=flat-square) &nbsp; MergeBench-VL（双家族 12 专家 + 验证集）
+- 横跨 **6 大多模态领域**：Qwen3.5-9B `69.22 → 81.48`（**`+12.26`**），Gemma-4-12B-IT `55.10 → 68.81`（**`+13.71`**）— [论文与基准 ↓](#research-benchmark)
+- 每位专家配套 `1k / 3k / 256` 校准验证集，共享 **`34,269 张图像`** 与 **`25 项可复现基线`** — [HF 仓库 ↗](https://huggingface.co/inclusionAI/MergeBench-VL) · [验证数据 ↗](https://huggingface.co/inclusionAI/MergeBench-VL/blob/main/validation_dataset/README.md)
 
 <a id="models"></a>
 ## 📦 已发布模型
