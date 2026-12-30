@@ -44,26 +44,25 @@
 <a id="news"></a>
 ## 🔥 News & Releases
 
-> **Continuously Releasing · `2026-12`** &nbsp;|&nbsp; `Qwen3.5 Dense` → `MergeBench-VL` → `Qwen4-35B-A3B MoE` → `All-Scale GGUF` → **`Gemma-4 & 125B MoE LIVE`** · [Project Page ↗](https://www.inclusion-ai.org/Uni-merge/#releases)
+**📦 Models**
+- `[2026-12-28]` **All-Scale Official `imatrix GGUF`** released in-repo across all 9 checkpoints (`Qwen4-35B-A3B` & `Qwen3.5 0.8B–9B`) — [HF Collection ↗](https://huggingface.co/collections/inclusionAI/uni-merge)
+- `[2026-12-27]` **Qwen4-35B-A3B MoE 10-in-1** (3 Full + 7 LoRA): All-19 **`+2.51`** · SecEval **`+17.4`** · C-Eval **`+16.3`** — [Qwen4 MoE ↓](#qwen4-moe-10in1)
+- `[2026-12-23]` **Domain-Mix 16-in-1 (0.8B–9B)** General + Vertical flagship: 9B MATH-500 **`+29.8`** · EmbSpatial **`+11.2`** — [Models ↓](#models)
+- `[2026-12-22]` **General-10in1 (0.8B–9B)** Reasoning flagship: 9B MATH-500 **`+36.2`** · LiveCode **`+21.7`** — [Models ↓](#models)
 
-#### ![MODELS](https://img.shields.io/badge/MODELS-NEW-0d9488?style=flat-square) &nbsp; 9 Open-Weight Models (+ Official imatrix GGUF)
-- **Qwen4-35B-A3B MoE 10-in-1** (3 Full + 7 LoRA): All-19 **`+2.51`** · SecEval **`+17.4`** · C-Eval **`+16.3`** — [Qwen4 MoE ↓](#qwen4-moe-10in1)
-- **Domain-Mix 16-in-1 (0.8B–9B)** General + Vertical: 9B MATH-500 **`+29.8`** · EmbSpatial **`+11.2`** — [Explore Models ↓](#models)
-- **General-10in1 (0.8B–9B)** Reasoning Boost: 9B MATH-500 **`+36.2`** · LiveCode **`+21.7`** · All-scale in-repo `imatrix GGUF` — [HF Collection ↗](https://huggingface.co/collections/inclusionAI/uni-merge)
+**🔬 Methods**
+- `[2026-12-30]` **`InvSpec` & `PythaFold`** released: quadruple-invariant single-Cholesky RDR-8 spectral solver + zero-Gram block-foldable nonlinear transport — [Toolkit ↓](#methods)
+- `[2026-12-29]` **`ModuleFit`** paper released: FP64 4-stage hierarchical activation fitting for high-conflict **2B & 0.8B** merges — [arXiv:2612.44671 ↗](https://arxiv.org/abs/2612.44671)
+- `[2026-12-24]` **`CalibFlow`** (incl. **`CADS-Flow`** & **`TR-CalibFlow-MoE`**) paper released: general anchor (`λ_gen`), 2-pass smooth IRLS & 3D sparse MoE slicing — [arXiv:2612.38977 ↗](https://arxiv.org/abs/2612.38977)
 
-#### ![METHODS](https://img.shields.io/badge/METHODS-FRONTIER-1E4D9B?style=flat-square) &nbsp; Frontier Training-Free Merging Suite
-- **`CalibFlow`** & **`TR-CalibFlow-MoE`**: General anchor (`λ_gen`) + 2-pass smooth IRLS, natively extended with 3D sparse MoE slicing — [CalibFlow Paper ↗](https://arxiv.org/abs/2612.38977)
-- **`InvSpec`** & **`PythaFold`**: Quadruple-invariant single-Cholesky RDR-8 spectral solver + zero-Gram block-foldable nonlinear transport — [Toolkit ↓](#methods)
-- **`CADS-Flow`** & **`ModuleFit`**: Lightweight single-pass dual-subspace spectral flow + FP64 4-stage hierarchical fitting for high-conflict **2B & 0.8B** merges — [ModuleFit Paper ↗](https://arxiv.org/abs/2612.44671)
+**🧰 Toolkit**
+- `[2026-12-30]` **`19 Solvers`** (13 community + 6 in-house) with native **`Gemma-4` hybrid RoPE** & **`6 MoE Families`** support — [MoE Support ↓](#moe-support)
+- `[2026-12-27]` Zero-copy **Full + 3D MoE LoRA** hybrid loading with **`60×+ SparseDelta`** lossless streaming — [Quick Start ↓](#quick-start)
+- `[2026-12-23]` **`Auto-Merge Agent`** (`SKILL.md`): automated license audit & answer-free calibration builder across **9 domains** — [Agent Skill ↗](skills/unimerge-auto-merge/SKILL.md)
 
-#### ![TOOLKIT](https://img.shields.io/badge/TOOLKIT-FULL--STACK-334155?style=flat-square) &nbsp; Uni-merge Full-Stack Engine & Auto-Merge Agent
-- **`19 Solvers`** (13 community + 6 in-house) across Dense LLMs/MLLMs & **`6 MoE Families`** — [MoE Support ↓](#moe-support)
-- Zero-copy **Full + 3D MoE LoRA** hybrid loading with **`60×+ SparseDelta`** lossless streaming — [Quick Start ↓](#quick-start)
-- **`Auto-Merge Agent`** (`SKILL.md`): automated license audit and answer-free calibration packs across **9 domains** — [Agent Skill ↗](skills/unimerge-auto-merge/SKILL.md)
-
-#### ![BENCHMARK](https://img.shields.io/badge/BENCHMARK-VL-7c3aed?style=flat-square) &nbsp; MergeBench-VL (12 Experts + Validation Data)
-- Across **6 MLLM domains**: Qwen3.5-9B `69.22 → 81.48` (**`+12.26`**), Gemma-4-12B-IT `55.10 → 68.81` (**`+13.71`**) — [Papers & Benchmark ↓](#research-benchmark)
-- Paired `1k / 3k / 256` calibration & validation sets across **`34,269 shared images`** and **`25 reproducible evals`** — [HF Hub ↗](https://huggingface.co/inclusionAI/MergeBench-VL) · [Validation Data ↗](https://huggingface.co/inclusionAI/MergeBench-VL/blob/main/validation_dataset/README.md)
+**🧪 Benchmark**
+- `[2026-12-29]` **MergeBench-VL Validation Pack**: model-grouped `1k / 3k / 256` calibration & validation sets across **`34,269 shared images`** — [Validation Data ↗](https://huggingface.co/inclusionAI/MergeBench-VL/blob/main/validation_dataset/README.md)
+- `[2026-12-23]` **MergeBench-VL (12 Experts · 6 MLLM Domains)**: Qwen3.5-9B `69.22 → 81.48` (**`+12.26`**), Gemma-4-12B-IT `55.10 → 68.81` (**`+13.71`**), **25 reproducible evals** — [HF Hub ↗](https://huggingface.co/inclusionAI/MergeBench-VL)
 
 <a id="models"></a>
 ## 📦 Released Checkpoints
@@ -383,10 +382,8 @@ The launcher retains audit and execution records under `<output-parent>/records/
 
 ### 📄 Research Papers
 
-| Paper / Method | Core Contribution | Toolkit Flag (`--baseline`) | Paper | Status |
-| :--- | :--- | :--- | :--- | :--- |
-| **CalibFlow** *(incl. CADS-Flow)*<br><sub>*CalibFlow: Self-Calibrated Spectral Flow for Training-Free Model Merging*</sub> | General-anchor spectral flow (`λ_gen`) and two-pass smooth-tanh IRLS with a frozen Base carrier for unified LLM and MLLM merging | `calibflow`, `cads-flow` | [arXiv:2612.38977](https://arxiv.org/abs/2612.38977) · [PDF](https://arxiv.org/pdf/2612.38977) | **Published (2026-12)** |
-| **ModuleFit**<br><sub>*ModuleFit: Preserving Module Composition in Model Merge*</sub> | Hierarchical activation fitting for linear layers, attention, FFNs, and whole blocks with an FP64 solve, paired with MergeBench-VL | `modulefit` | [arXiv:2612.44671](https://arxiv.org/abs/2612.44671) · [PDF](https://arxiv.org/pdf/2612.44671) | **Published (2026-12)** |
+- **`[2026-12]` ModuleFit** — *ModuleFit: Preserving Module Composition in Model Merge* ([arXiv:2612.44671](https://arxiv.org/abs/2612.44671) · [PDF](https://arxiv.org/pdf/2612.44671) · `--baseline modulefit`): Hierarchical activation fitting for linear layers, attention, FFNs, and whole blocks with an FP64 solve, paired with MergeBench-VL.
+- **`[2026-12]` CalibFlow** *(incl. CADS-Flow)* — *CalibFlow: Self-Calibrated Spectral Flow for Training-Free Model Merging* ([arXiv:2612.38977](https://arxiv.org/abs/2612.38977) · [PDF](https://arxiv.org/pdf/2612.38977) · `--baseline calibflow` / `cads-flow`): General-anchor spectral flow (`λ_gen`) and two-pass smooth-tanh IRLS with a frozen Base carrier for unified LLM and MLLM merging.
 
 *All upcoming in-house model merging papers from our team will be listed here and natively integrated into Uni-merge.*
 
@@ -412,16 +409,10 @@ Download the experts and matching validation data from [HF Hub: inclusionAI/Merg
 <a id="installation"></a>
 ### 1. Environment & Installation
 
-#### Supported Environment Matrix
-
-| Component | Requirement / Recommendation | Notes |
-| :--- | :--- | :--- |
-| **OS & Python** | Linux (Ubuntu 20.04/22.04+), **Python 3.10–3.12** (3.12 recommended) | Standard CUDA Linux environment |
-| **PyTorch & CUDA** | **PyTorch `>= 2.4`** with **CUDA 12.1 / 12.4** | Install CUDA-matched `torch` first; preserve host `torch` when installing requirements |
-| **Core Runtime** | **`transformers==5.5.4`** (`requirements.txt`) | Required by the native SMB runtime (verified by `check_dependencies.py`) |
-| **Optional Acceleration & Serving** | `flash-linear-attention` (`fla`), `vllm>=0.18.0` | `fla` accelerates linear-attention layers (recommended for `ModuleFit`); `vllm` is for post-merge serving. `scripts/prepare_calib.py` needs only Python stdlib + `Pillow` (no `datasets` package required). |
-
-#### Step-by-Step Setup & Self-Check
+- **OS & Python**: Linux (Ubuntu 20.04/22.04+), **Python 3.10–3.12** (`3.12` recommended).
+- **PyTorch & CUDA**: **PyTorch `>= 2.4`** with **CUDA 12.1 / 12.4** (install CUDA-matched `torch` first and preserve host `torch` when installing `requirements.txt`).
+- **Core Runtime**: **`transformers==5.5.4`** (`requirements.txt`, verified by `check_dependencies.py`).
+- **Optional Acceleration & Serving**: `flash-linear-attention` (`fla`, recommended for `ModuleFit`), `vllm>=0.18.0` for serving; `scripts/prepare_calib.py` needs only Python stdlib + `Pillow`.
 
 ```bash
 # 1. Create a clean Python 3.12 environment (skip if reusing an existing CUDA PyTorch env)
@@ -446,19 +437,15 @@ python scripts/check_dependencies.py --strict-runtime
 python scripts/run_tests.py
 ```
 
-`check_dependencies.py` validates all 34 baseline/scope plans, Python syntax, and runtime imports (`--strict-runtime` enforces `transformers==5.5.4` and runtime model-class availability; omit it on CPU-only machines to run structural checks only). Use `--report /abs/path/report.json` to choose a custom report path, and `run_tests.py --require-full` for full runtime validation.
+`check_dependencies.py` validates all 38 baseline/scope plans, Python syntax, and runtime imports (`--strict-runtime` enforces `transformers==5.5.4` and runtime model-class availability; omit it on CPU-only machines to run structural checks only). Use `--report /abs/path/report.json` to choose a custom report path, and `run_tests.py --require-full` for full runtime validation.
 
 <details><summary><strong>💻 Hardware, VRAM &amp; Troubleshooting</strong></summary>
 
-| Method Family | Typical GPU Requirement (`2B / 4B / 9B`) | Disk & Scratch Notes |
-| :--- | :--- | :--- |
-| **`WUDI` / `OptMerge`** *(Data-free)* | 1 × 24 GB GPU covers `2B / 4B / 9B` | Reserve ~`(K + 2) × model_size` for `K` experts + Base + merged export |
-| **`CADS-Flow` / `CalibFlow`** *(Recommended)* | 1 × 24 GB for `2B / 4B`; 1 × 40–80 GB or multi-GPU (`--gpus 0,1,2,3`) for `9B` (minutes for 10–16 experts) | Same as above; if using `--cads-gram-cache` for multi-`λ` sweeps, point it to local fast scratch (e.g., `/tmp`) and remove it afterward |
-| **`ModuleFit`** *(Hierarchical fitting)* | Higher activation & solve memory; multi-GPU 80 GB class recommended for `9B` | Install `flash-linear-attention` for faster forward passes |
-
-> **Quick troubleshooting**:
-> - If native model-class import fails, verify `python -c "import transformers; print(transformers.__version__)"` prints **`5.5.4`**.
-> - Always append `--dry-run` on a new expert pool to validate checkpoint compatibility, visual policies, and calibration counts before loading model weights onto GPUs.
+- **`WUDI` / `OptMerge`** *(Data-free)*: 1 × 24 GB GPU covers `2B / 4B / 9B`; reserve ~`(K + 2) × model_size` disk for `K` experts + Base + export.
+- **`CADS-Flow` / `CalibFlow` / `InvSpec`** *(Spectral)*: 1 × 24 GB for `2B / 4B`; 1 × 40–80 GB or multi-GPU (`--gpus 0,1,2,3`) for `9B+`. When sweeping multiple `λ` values with `--cads-gram-cache`, point it to fast local scratch (`/tmp`) and clean it afterward.
+- **`PythaFold`** *(Zero-Gram nonlinear)*: 0 GB Gram storage; runs block-by-block on a single 40–80 GB GPU (`9B / 27B / 35B-A3B`) or multi-GPU prefix capture.
+- **`ModuleFit`** *(Hierarchical fitting)*: Higher activation & FP64 solve memory; multi-GPU 80 GB class recommended for `9B`, with `flash-linear-attention` installed.
+- **Quick troubleshooting**: Verify `transformers==5.5.4` if native model-class import fails, and always run `--dry-run` first on a new expert pool to audit checkpoint compatibility, visual policies, and calibration counts before loading weights onto GPUs.
 
 </details>
 

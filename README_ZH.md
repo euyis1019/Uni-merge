@@ -44,26 +44,25 @@
 <a id="news"></a>
 ## 🔥 发布动态
 
-> **持续高频发布 · `2026-12`** &nbsp;|&nbsp; `Qwen3.5 Dense` → `MergeBench-VL` → `Qwen4-35B-A3B MoE` → `全尺寸 GGUF` → **`Gemma-4 & 125B MoE LIVE`** · [项目主页 ↗](https://www.inclusion-ai.org/Uni-merge/#releases)
+**📦 融合模型**
+- `[2026-12-28]` **全尺寸官方 `imatrix GGUF`** 上线：覆盖全部 9 款开源融合模型（`Qwen4-35B-A3B` 与 `Qwen3.5 0.8B–9B`）— [HF 模型合集 ↗](https://huggingface.co/collections/inclusionAI/uni-merge)
+- `[2026-12-27]` **Qwen4-35B-A3B MoE 十合一**（3 全参 + 7 LoRA）：All-19 **`+2.51`** · SecEval **`+17.4`** · C-Eval **`+16.3`** — [Qwen4 MoE ↓](#qwen4-moe-10in1)
+- `[2026-12-23]` **Domain-Mix 十六合一（0.8B–9B）** 通用 + 垂类旗舰：9B MATH-500 **`+29.8`** · EmbSpatial **`+11.2`** — [查看模型 ↓](#models)
+- `[2026-12-22]` **General-10in1（0.8B–9B）** 深度推理旗舰：9B MATH-500 **`+36.2`** · LiveCode **`+21.7`** — [查看模型 ↓](#models)
 
-#### ![MODELS](https://img.shields.io/badge/MODELS-NEW-0d9488?style=flat-square) &nbsp; 9 款开源融合模型（全系含官方 imatrix GGUF）
-- **Qwen4-35B-A3B MoE 十合一**（3 全参 + 7 LoRA）：All-19 **`+2.51`** · SecEval **`+17.4`** · C-Eval **`+16.3`** — [Qwen4 MoE ↓](#qwen4-moe-10in1)
-- **Domain-Mix 十六合一（0.8B–9B）** 通用 + 垂类全能：9B MATH-500 **`+29.8`** · EmbSpatial **`+11.2`** — [查看模型 ↓](#models)
-- **General-10in1（0.8B–9B）** 深度推理跃升：9B MATH-500 **`+36.2`** · LiveCode **`+21.7`** · 全系内置 `imatrix GGUF` — [HF 模型合集 ↗](https://huggingface.co/collections/inclusionAI/uni-merge)
+**🔬 自研算法**
+- `[2026-12-30]` **`InvSpec` 与 `PythaFold`** 并入主线：四重不变单 Cholesky RDR-8 频谱求解器 + 零 Gram 块级可折叠非线性传输 — [工具箱 ↓](#methods)
+- `[2026-12-29]` **`ModuleFit`** 论文发布：FP64 四级分层激活拟合，攻克 **2B & 0.8B** 高冲突小模型融合 — [arXiv:2612.44671 ↗](https://arxiv.org/abs/2612.44671)
+- `[2026-12-24]` **`CalibFlow`**（含 **`CADS-Flow`** 与 **`TR-CalibFlow-MoE`**）论文发布：通用锚点（`λ_gen`）、两轮平滑 IRLS 与 3D 稀疏 MoE 切片融合 — [arXiv:2612.38977 ↗](https://arxiv.org/abs/2612.38977)
 
-#### ![METHODS](https://img.shields.io/badge/METHODS-FRONTIER-1E4D9B?style=flat-square) &nbsp; 自研前沿免训练融合算法族
-- **`CalibFlow`** 与 **`TR-CalibFlow-MoE`**：通用锚点（`λ_gen`）+ 两轮平滑 IRLS，原生拓展 3D 稀疏 MoE 切片融合 — [CalibFlow 论文 ↗](https://arxiv.org/abs/2612.38977)
-- **`InvSpec`** 与 **`PythaFold`**：四重不变单 Cholesky RDR-8 频谱求解器 + 零 Gram 块级可折叠非线性传输 — [工具箱 ↓](#methods)
-- **`CADS-Flow`** 与 **`ModuleFit`**：单轮轻量双子空间谱流 + FP64 四级分层激活拟合（专攻 **2B & 0.8B** 高冲突小模型）— [ModuleFit 论文 ↗](https://arxiv.org/abs/2612.44671)
+**🧰 工具箱**
+- `[2026-12-30]` 扩展至 **`19 种融合算法`**（13 种社区经典 + 6 种自研），原生适配 **`Gemma-4` 混合 RoPE** 与 **`6 大 MoE 家族`** — [MoE 适配 ↓](#moe-support)
+- `[2026-12-27]` 全参 + 3D MoE LoRA 零拷贝混合加载，搭配 **`60×+ SparseDelta`** 无损低显存流式加载 — [快速开始 ↓](#quick-start)
+- `[2026-12-23]` **`Auto-Merge Agent`**（`SKILL.md`）与 **9 大领域**严格无答案校准构建器，自动完成协议审计 — [Agent 技能 ↗](skills/unimerge-auto-merge/SKILL.md)
 
-#### ![TOOLKIT](https://img.shields.io/badge/TOOLKIT-FULL--STACK-334155?style=flat-square) &nbsp; Uni-merge 全栈工具箱 & Auto-Merge Agent
-- **`19 种融合算法`**（13 种社区经典 + 6 种自研），全栈支持 Dense LLM/MLLM 与 **`6 大 MoE 家族`** — [MoE 适配 ↓](#moe-support)
-- 全参 + 3D MoE LoRA 零拷贝混合加载，搭配 **`60×+ SparseDelta`** 无损低显存流式加载 — [快速开始 ↓](#quick-start)
-- **`Auto-Merge Agent`**（`SKILL.md`）：自动审协议并构建 **9 大领域**严格无答案校准数据 — [Agent 技能 ↗](skills/unimerge-auto-merge/SKILL.md)
-
-#### ![BENCHMARK](https://img.shields.io/badge/BENCHMARK-VL-7c3aed?style=flat-square) &nbsp; MergeBench-VL（双家族 12 专家 + 验证集）
-- 横跨 **6 大多模态领域**：Qwen3.5-9B `69.22 → 81.48`（**`+12.26`**），Gemma-4-12B-IT `55.10 → 68.81`（**`+13.71`**）— [论文与基准 ↓](#research-benchmark)
-- 每位专家配套 `1k / 3k / 256` 校准验证集，共享 **`34,269 张图像`** 与 **`25 项可复现基线`** — [HF 仓库 ↗](https://huggingface.co/inclusionAI/MergeBench-VL) · [验证数据 ↗](https://huggingface.co/inclusionAI/MergeBench-VL/blob/main/validation_dataset/README.md)
+**🧪 融合基准**
+- `[2026-12-29]` **MergeBench-VL 验证集更新**：按模型分组提供 `1k / 3k / 256` 校准与验证集，共享 **`34,269 张图像`** — [验证数据 ↗](https://huggingface.co/inclusionAI/MergeBench-VL/blob/main/validation_dataset/README.md)
+- `[2026-12-23]` **MergeBench-VL（双家族 12 专家 · 6 大多模态领域）**：Qwen3.5-9B `69.22 → 81.48`（**`+12.26`**），Gemma-4-12B-IT `55.10 → 68.81`（**`+13.71`**），**25 项可复现基线** — [HF 仓库 ↗](https://huggingface.co/inclusionAI/MergeBench-VL)
 
 <a id="models"></a>
 ## 📦 已发布模型
@@ -385,10 +384,8 @@ python core/parameter_scope.py \
 
 ### 📄 自研算法论文
 
-| 论文 / 方法 | 核心贡献 | 工具箱参数（`--baseline`） | 论文 | 状态 |
-| :--- | :--- | :--- | :--- | :--- |
-| **CalibFlow** *（含 CADS-Flow）*<br><sub>*CalibFlow: Self-Calibrated Spectral Flow for Training-Free Model Merging*</sub> | 结合通用锚点谱流（`λ_gen`）与两轮平滑 tanh IRLS，冻结基座载体，统一支持 LLM 与 MLLM 融合 | `calibflow`、`cads-flow` | [arXiv:2612.38977](https://arxiv.org/abs/2612.38977) · [PDF](https://arxiv.org/pdf/2612.38977) | **已发布（2026-12）** |
-| **ModuleFit**<br><sub>*ModuleFit: Preserving Module Composition in Model Merge*</sub> | 对线性层、注意力、FFN 与整块进行分层激活拟合，采用 FP64 求解，并配套开源 MergeBench-VL | `modulefit` | [arXiv:2612.44671](https://arxiv.org/abs/2612.44671) · [PDF](https://arxiv.org/pdf/2612.44671) | **已发布（2026-12）** |
+- **`[2026-12]` ModuleFit** — *ModuleFit: Preserving Module Composition in Model Merge*（[arXiv:2612.44671](https://arxiv.org/abs/2612.44671) · [PDF](https://arxiv.org/pdf/2612.44671) · `--baseline modulefit`）：对线性层、注意力、FFN 与整块进行分层激活拟合，采用 FP64 求解，并配套开源 MergeBench-VL。
+- **`[2026-12]` CalibFlow** *（含 CADS-Flow）* — *CalibFlow: Self-Calibrated Spectral Flow for Training-Free Model Merging*（[arXiv:2612.38977](https://arxiv.org/abs/2612.38977) · [PDF](https://arxiv.org/pdf/2612.38977) · `--baseline calibflow` / `cads-flow`）：结合通用锚点谱流（`λ_gen`）与两轮平滑 tanh IRLS，冻结基座载体，统一支持 LLM 与 MLLM 融合。
 
 *团队后续所有自研模型融合论文都将持续收录于此，相关算法将原生集成至 Uni-merge。*
 
@@ -414,16 +411,10 @@ MergeBench-VL 开源了基于 **Qwen3.5-9B** 与 **Gemma-4-12B-IT** 两大基座
 <a id="installation"></a>
 ### 1. 环境与安装
 
-#### 适配环境矩阵
-
-| 组件 | 要求 / 推荐配置 | 说明 |
-| :--- | :--- | :--- |
-| **系统与 Python** | Linux（Ubuntu 20.04/22.04+），**Python 3.10–3.12**（推荐 `3.12`） | 标准 CUDA Linux 环境 |
-| **PyTorch 与 CUDA** | **PyTorch `>= 2.4`** + **CUDA 12.1 / 12.4** | 先按本机驱动安装对应 CUDA 版 `torch`，后续安装依赖时保留已有 `torch` |
-| **核心运行时** | **`transformers==5.5.4`**（见 `requirements.txt`） | 原生 SMB 运行时必需（由 `check_dependencies.py` 强校验） |
-| **可选加速与部署** | `flash-linear-attention`（`fla`）、`vllm>=0.18.0` | `fla` 加速线性注意力层（跑 `ModuleFit` 推荐）；`vllm` 用于合并后模型部署推理。`scripts/prepare_calib.py` 仅需 Python 标准库 + `Pillow`（无需额外安装 `datasets`）。 |
-
-#### 从零准备环境与自检
+- **系统与 Python**：Linux（Ubuntu 20.04/22.04+），**Python 3.10–3.12**（推荐 `3.12`）。
+- **PyTorch 与 CUDA**：**PyTorch `>= 2.4`** + **CUDA 12.1 / 12.4**（先按宿主机驱动安装对应 CUDA 版 `torch`，后续安装 `requirements.txt` 时保留已有 `torch`）。
+- **核心运行时**：**`transformers==5.5.4`**（见 `requirements.txt`，由 `check_dependencies.py` 强校验）。
+- **可选加速与部署**：`flash-linear-attention`（`fla`，跑 `ModuleFit` 推荐）、`vllm>=0.18.0`（合并后推理服务）；`scripts/prepare_calib.py` 仅需 Python 标准库 + `Pillow`。
 
 ```bash
 # 1. 创建干净的 Python 3.12 环境（若复用已有 CUDA PyTorch 环境可跳过）
@@ -448,19 +439,15 @@ python scripts/check_dependencies.py --strict-runtime
 python scripts/run_tests.py
 ```
 
-`check_dependencies.py` 会校验全部 34 套基线/范围规划、Python 语法与运行时依赖（`--strict-runtime` 强制校验 `transformers==5.5.4` 及运行时模型类可用性；在无 GPU 的本机仅做结构校验时可省略该参数）。可通过 `--report /abs/path/report.json` 指定报告路径，`run_tests.py --require-full` 可执行全量验证。
+`check_dependencies.py` 会校验全部 38 套基线/范围规划、Python 语法与运行时依赖（`--strict-runtime` 强制校验 `transformers==5.5.4` 及运行时模型类可用性；在无 GPU 的本机仅做结构校验时可省略该参数）。可通过 `--report /abs/path/report.json` 指定报告路径，`run_tests.py --require-full` 可执行全量验证。
 
 <details><summary><strong>💻 硬件、显存、存储与常见问题</strong></summary>
 
-| 算法家族 | 典型 GPU 显存参考（`2B / 4B / 9B`） | 磁盘与临时缓存建议 |
-| :--- | :--- | :--- |
-| **`WUDI` / `OptMerge`** *（免数据）* | 单卡 24 GB 可覆盖 `2B / 4B / 9B` | 预留约 `(K + 2) × 单模型大小`（存放 `K` 个专家、基座与导出权重） |
-| **`CADS-Flow` / `CalibFlow`** *（推荐）* | `2B / 4B` 单卡 24 GB 可跑；`9B` 推荐单卡 40–80 GB 或多卡并行（`--gpus 0,1,2,3`），10–16 专家仅需数分钟 | 同上；若扫多组 `λ_gen` 开启 `--cads-gram-cache`，建议放在本地高速盘（如 `/tmp`）并在结束后清理 |
-| **`ModuleFit`** *（分层拟合）* | 激活与求解显存开销较高，`9B` 推荐多卡 80 GB 级 GPU | 建议安装 `flash-linear-attention` 加速前向 |
-
-> **常见避坑提示**：
-> - 若运行时提示模型类导入失败，请检查 `python -c "import transformers; print(transformers.__version__)"` 是否严格为 **`5.5.4`**。
-> - 首次接入新专家池时务必先追加 `--dry-run` 预检权重兼容性、视觉策略与校准集条数，确认无误后再正式上卡执行。
+- **`WUDI` / `OptMerge`** *（免数据）*：单卡 24 GB 可覆盖 `2B / 4B / 9B`；磁盘预留约 `(K + 2) × 单模型大小`（存放 `K` 个专家、基座与导出权重）。
+- **`CADS-Flow` / `CalibFlow` / `InvSpec`** *（谱流求解）*：`2B / 4B` 单卡 24 GB 可跑，`9B+` 推荐单卡 40–80 GB 或多卡并行（`--gpus 0,1,2,3`）；若扫多组 `λ` 开启 `--cads-gram-cache`，建议置于本地高速盘（`/tmp`）并在结束后及时清理。
+- **`PythaFold`** *（零 Gram 非线性）*：0 GB Gram 缓存开销，单卡 40–80 GB 即可逐块流式跑通 `9B / 27B / 35B-A3B`，也支持多卡并行前缀采样。
+- **`ModuleFit`** *（分层拟合）*：激活与 FP64 求解显存开销较高，`9B` 推荐多卡 80 GB 级 GPU，并建议安装 `flash-linear-attention` 加速前向。
+- **常见避坑提示**：若模型类导入失败，请确认 `transformers==5.5.4`；首次接入新专家池时务必先追加 `--dry-run` 预检权重兼容性、视觉策略与校准集条数再正式上卡。
 
 </details>
 
