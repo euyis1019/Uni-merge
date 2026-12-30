@@ -27,6 +27,13 @@ METHOD_ALIASES = {
     'poe': 'poe-ebm',
     'svc': 'ta-svc',
     'csp': 'ta-csp',
+    'inv-spec': 'invspec',
+    'calibflow-v2': 'invspec',
+    'calibflow-inv': 'invspec',
+    'pytha-fold': 'pythafold',
+    'foldmerge': 'pythafold',
+    'fold-merge': 'pythafold',
+    'pd-fbt': 'pythafold',
 }
 REMOVED_SCOPES = {'old', 'test', 'no-vision'}
 

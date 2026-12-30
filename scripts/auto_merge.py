@@ -214,13 +214,13 @@ def recommend_strategy(experts, args):
     if scope == "auto":
         scope = "with-vision" if "MLLM" in modalities else "without-vision"
     policy = None
-    if method in baseline.CADS_METHODS and scope == "with-vision":
+    if method in (*baseline.SPECTRAL_FLOW_METHODS, 'pythafold') and scope == "with-vision":
         policy = "exclude_text_only" if "LLM" in modalities else "include_all"
     samples = None
     if method in baseline.SAMPLES:
         samples = args.samples_per_expert or baseline.SAMPLES[method]
     return dict(baseline=method, parameter_scope=scope, visual_policy=policy, samples_per_expert=samples,
-                lambda_gen=args.lambda_gen if method == "calibflow" else None)
+                lambda_gen=args.lambda_gen if method in ("calibflow", "invspec") else None)
 
 
 def pairs(values):
@@ -309,12 +309,17 @@ def build_plan(args):
     command += ["--parameter-scope", strategy["parameter_scope"]]
     if strategy["visual_policy"]:
         command += ["--visual-policy", strategy["visual_policy"]]
-    if method == "calibflow":
+    if method in ("calibflow", "invspec"):
         command += ["--lambda-gen", str(args.lambda_gen)]
         if args.lambda_gen > 0:
             anchor = str(calib / "general_anchor.jsonl")
             command += ["--general-data", anchor, "--general-samples", str(args.general_samples)]
             domains["general_anchor"] = required[anchor] = max(args.general_samples, required.get(anchor, 0))
+    elif method == "pythafold":
+        anchor = str(calib / "general_anchor.jsonl")
+        gen_n = min(args.general_samples, 72) if args.general_samples else 72
+        command += ["--general-data", anchor, "--general-samples", str(gen_n)]
+        domains["general_anchor"] = required[anchor] = max(gen_n, required.get(anchor, 0))
     command += ["--gpus", args.gpus, "--output", str(output)]
     missing = [name for name in domains if not (calib / (name + ".jsonl")).is_file()]
 

@@ -11,8 +11,8 @@ class GramCache:
 
     def __init__(self, state, block, anchor):
         settings = state['config']['settings']
-        options = settings['cads_flow']
-        if anchor is None or options.get('anchor_mode') != 'anchor':
+        options = settings.get('cads_flow') or settings.get('invspec')
+        if not options or anchor is None or options.get('anchor_mode') != 'anchor':
             raise ValueError('Gram cache requires a frozen carrier')
         self.directory = clean(options['gram_cache_dir'])
         self.block = block
@@ -93,7 +93,8 @@ class GramCache:
 
 
 def for_block(state, block, anchor):
-    options = state['config']['settings'].get('cads_flow') or {}
+    settings = state['config']['settings']
+    options = settings.get('cads_flow') or settings.get('invspec') or {}
     scope = state['config'].get('parameter_scope_policy', {})
     if block.get('table') and set(block['linear_keys']) <= set(scope.get('expert_mean_keys', ())):
         return None

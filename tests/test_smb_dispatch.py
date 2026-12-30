@@ -8,7 +8,7 @@ if str(ROOT) not in sys.path:
 from core import baseline
 class Dispatch(unittest.TestCase):
  def test_all_requested_gpus_reach_smb_merge(self):
-  for method in ('esm','regmean-plusplus','calibflow'):
+  for method in ('esm','regmean-plusplus','calibflow','invspec','pythafold'):
    with self.subTest(method=method),tempfile.TemporaryDirectory() as tmp:
     root=Path(tmp).resolve();tmp=str(root);(root/'state').mkdir();(root/'state/_PREPARED.json').touch()
     req={'method':method,'run':tmp,'output':tmp+'/model'}

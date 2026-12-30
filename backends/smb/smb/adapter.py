@@ -246,17 +246,28 @@ def inventory(model, specs, solve_external_tables=False):
         linears = [name+'.'+n+'.weight' for n,m in module.named_modules() if isinstance(m,torch.nn.Linear)
                    and (name+'.'+n+'.weight') in specs
                    and selected(name+'.'+n+'.weight', specs[name+'.'+n+'.weight'])]
+        linear_set = set(linears)
+        custom_2d = sorted(
+            name + '.' + pn for pn, p in module.named_parameters()
+            if p.ndim == 2
+            and (name + '.' + pn) not in linear_set
+            and (name + '.' + pn) in specs
+            and '.ple.ple_embedding.ngram_embedding.' not in (name + '.' + pn)
+            and selected(name + '.' + pn, specs[name + '.' + pn])
+        )
         sliced_3d = sorted(
             k for k, s in specs.items()
             if k.startswith(name + '.') and is_sliced_3d(k, s)
         )
-        op_keys = linears + sliced_3d
+        op_keys = linears + custom_2d + sliced_3d
         if not op_keys:
             if name.startswith('model.visual.') and not any(selected(k,s) for k,s in specs.items() if k.startswith(name+'.')):
                 continue
             raise ValueError('block has no supported selected linear: '+name)
         assigned.update(op_keys)
         entry = {'id':f'{i:03d}', 'name':name, 'family':family(name+'.weight'), 'linear_keys':op_keys}
+        if custom_2d:
+            entry['custom_2d_keys'] = custom_2d
         if sliced_3d:
             entry['sliced_3d_keys'] = sliced_3d
         blocks.append(entry)
@@ -571,33 +582,28 @@ def gemma4_layer_kwargs(model, module, h, kw, device):
     return kw
 
 
-@torch.no_grad()
-def replay(model, block, cached):
+def prepare_block_kwargs(model, block, h, kw, device):
+    """Refresh architecture-specific per-layer masks and RoPE embeddings for block replay."""
     module = model.get_submodule(block['name'])
-    device = compute_device(model) if getattr(model, '_smb_offload', False) else next(module.parameters()).device
-    h,kw = cached['h'].to(device), tree_to(cached['kw'],device)
-    if block['family']=='language':
+    if block['family'] == 'language':
         mtype = getattr(getattr(model, 'config', None), 'model_type', 'qwen3_5')
         if mtype in QWEN4_MOE_MODEL_TYPES:
-            # Qwen4Moe/Qwen4Exp TextModel passes the same indexed_attention mask, conv_mask,
-            # position_embeddings, and ple_input_ids to every decoder layer.
             kw['cache'] = None
             kw.pop('past_key_values', None)
             kw.pop('use_cache', None)
         elif mtype in GEMMA4_MODEL_TYPES:
             kw = gemma4_layer_kwargs(model, module, h, kw, device)
         elif mtype in ('qwen3_5', 'qwen3_5_moe'):
-            # Hybrid Qwen3.5 / Qwen3.5-MoE blocks alternate linear/full attention. A first-block
-            # mask must NOT be blindly reused for later full-attention blocks.
-            kw['past_key_values']=None; kw['use_cache']=False
-            if getattr(module, 'layer_type', getattr(module, 'block_type', None))=='full_attention':
+            kw['past_key_values'] = None
+            kw['use_cache'] = False
+            if getattr(module, 'layer_type', getattr(module, 'block_type', None)) == 'full_attention':
                 from transformers.masking_utils import create_causal_mask
                 text_cfg = getattr(model.config, 'text_config', model.config)
                 mask = _call_causal_mask(create_causal_mask, text_cfg, h, device, kw.get('position_ids'))
                 kw['attention_mask'] = mask
-            else: kw['attention_mask']=None
+            else:
+                kw['attention_mask'] = None
         else:
-            # Uniform full-causal MoE architectures (Qwen3-MoE, Qwen2-MoE, Qwen3-VL-MoE).
             kw['past_key_values'] = None
             kw['use_cache'] = False
             if kw.get('attention_mask') is None:
@@ -609,6 +615,15 @@ def replay(model, block, cached):
                         kw['attention_mask'] = mask
                 except ImportError:
                     pass
+    return kw
+
+
+@torch.no_grad()
+def replay(model, block, cached):
+    module = model.get_submodule(block['name'])
+    device = compute_device(model) if getattr(model, '_smb_offload', False) else next(module.parameters()).device
+    h,kw = cached['h'].to(device), tree_to(cached['kw'],device)
+    kw = prepare_block_kwargs(model, block, h, kw, device)
     output = module(h,**kw)
     if isinstance(output, tuple):
         output = output[0]

@@ -8,7 +8,10 @@ from core import baseline
 CONFIG=ROOT/'configs/launcher.json'
 
 def calibration_option(key):
-    return key.startswith('cads_') or key in (*baseline.CALIBFLOW_FLAGS, 'visual_policy', 'sample_seed_mode')
+    return (
+        key.startswith(('cads_', 'invspec_', 'pythafold_'))
+        or key in (*baseline.CALIBFLOW_FLAGS, 'visual_policy', 'sample_seed_mode')
+    )
 
 def digest(p):
     h=hashlib.sha256()
@@ -81,7 +84,8 @@ def command(args,experts,sources,output):
     for source in sources:cmd+=['--data',source['expert']+'='+source['path']]
     for key, value in vars(args).items():
         if calibration_option(key) and value is not None:
-            cmd += ['--'+key.replace('_','-'), str(value)]
+            formatted = str(int(value)) if isinstance(value, bool) else str(value)
+            cmd += ['--'+key.replace('_','-'), formatted]
     if sources:cmd+=['--samples-per-expert',str(sources[0]['samples'])]
     return cmd
 

@@ -71,7 +71,7 @@
     <td width="50%" valign="top">
       <strong>🧰 工具箱 — 全栈引擎 &amp; Auto-Merge Agent</strong>
       <ul>
-        <li><strong>17+ 融合算法</strong>（13+ 社区经典 + 持续递增自研），全栈支持 Dense 与 <strong>6 大 MoE 家族</strong></li>
+        <li><strong>19 种融合算法</strong>（13 种社区经典 + 6 种自研：CalibFlow、InvSpec、PythaFold、ModuleFit、CADS-Flow），全栈支持 Dense 与 <strong>6 大 MoE 家族</strong></li>
         <li>全参 + 3D MoE LoRA 零拷贝混合加载，搭配 <strong>60×+ SparseDelta</strong> 无损流式加载</li>
         <li><strong>Auto-Merge Agent</strong>（<code>SKILL.md</code>）：自动审协议并构建 <strong>9 大领域</strong>无答案校准集</li>
       </ul>
@@ -250,14 +250,14 @@
 <a id="methods"></a>
 ## 🧰 Merge Toolkit
 
-- **17 种融合方法** — 通过统一命令行调用 PMB、SMB 和 EMPP 三个后端的 CalibFlow（覆盖稠密与稀疏 MoE）、CADS-Flow、ModuleFit 等 17 种方法。
+- **19 种融合方法** — 通过统一命令行调用 PMB、SMB 和 EMPP 三个后端的 InvSpec（RDR-8）、PythaFold（0-GB Gram）、CalibFlow（覆盖稠密与稀疏 MoE）、CADS-Flow、ModuleFit 等 19 种方法。
 - **稠密与稀疏 MoE 的 LLM / MLLM 联合融合** — 同时支持稠密模型（`Qwen3.5`、`Gemma-4` 等）与 **6 大 Qwen 稀疏 MoE 家族**，自动隔离纯文本专家对视觉层的影响（详见 [MoE 架构适配](#moe-support)）。
 - **零拷贝混合输入** — 无缝混用全参 BF16 权重、PEFT / 3D MoE LoRA 适配器与无损流式 SparseDelta，无需将展开后的中间权重落盘。
-- **Auto-Merge Agent** — 自动查找专家、核查许可证、准备无答案校准数据（CADS-Flow 和 CalibFlow 每位专家 16–256 条）并生成融合计划。
+- **Auto-Merge Agent** — 自动查找专家、核查许可证、准备无答案校准数据（CADS-Flow / CalibFlow / InvSpec 每位专家 16–256 条，0-Gram PythaFold 默认 24 条）并生成融合计划。
 
-### 支持的 17 种融合方法
+### 支持的 19 种融合方法
 
-校准样本数为单个专家的推荐区间/默认预算，可通过 `--samples-per-expert` 灵活调整（参与融合的专家数量不设上限，任意 `K ≥ 2` 个兼容专家均可合并）；`—` 表示无需校准数据的 Data-Free 方法。CalibFlow 的通用锚点样本数与各专家样本数相互独立。
+校准样本数为单个专家的推荐区间/默认预算，可通过 `--samples-per-expert` 灵活调整（参与融合的专家数量不设上限，任意 `K ≥ 2` 个兼容专家均可合并）；`—` 表示无需校准数据的 Data-Free 方法。CalibFlow、InvSpec 与 PythaFold 的通用锚点样本数与各专家样本数相互独立。
 
 | 后端 | 算法名（`--baseline`） | 别名 | 单专家样本数 | 说明 |
 | :--- | :--- | :--- | ---: | :--- |
@@ -277,20 +277,21 @@
 | SMB | **`cads-flow`** | `cads`, `cads-step1` | 16–256（默认 256） | 单轮冲突感知双子空间谱流（仅需专家校准数据）。 [论文](#research-benchmark) |
 | SMB | **`cads-flow-irls`** | `cads-irls` | 16–256（默认 256） | 带功能残差重加权的两轮谱流变体。 |
 | SMB | **`calibflow`** | `cads-flow-v2` | 16–256（默认 256） | 通用锚点正则化（`λ_gen`）+ 冻结基座载体 + 两轮平滑 `smooth_tanh` IRLS。 [论文](#research-benchmark) |
+| SMB | **`invspec`** | `inv-spec`, `calibflow-v2`, `calibflow-inv` | 16–256（默认 256） | 四重不变单 Cholesky `RDR-8` 有理谱流 + FP64 二次杠杆投影 + 0-FLOP `CoNorm`（较 `eigh` 提速 `23–35×`，克隆/噪声零漂移）。 |
+| SMB | **`pythafold`** | `pytha-fold`, `foldmerge`, `fold-merge`, `pd-fbt` | 16–48（默认 24） | **0-GB Gram** 抗污染子空间可折叠毕达哥拉斯逐块非线性传输（`L_PD+` + 自动 `κ_PD`），原生解锁 MoE Top-K 路由器 × 3D 专家联合共适应，零推理开销折回原生 BF16。 |
 | EMPP | `expert-merging-plus` | `empp`, `em++`, `expert-merging++` | 10 | 两阶段教师-学生隐状态与输出对齐融合。 |
 
-**CalibFlow** 在 CADS-Flow 两轮谱流的基础上引入零目标通用锚点 Gram 正则项：首轮求解估计各专家的功能残差，随后通过有界平滑 `smooth_tanh` 权重执行二轮求解。冻结基座激活载体还支持在超参扫描时安全复用经过校验的 Gram 统计。`lambda_gen` 默认为 `0`，设为正值时需传入独立的通用锚点校准文件。
+**CalibFlow** 在 CADS-Flow 两轮谱流的基础上引入零目标通用锚点 Gram 正则项。**InvSpec** 进一步引入 Marchenko–Pastur 噪声门控、克隆去重、死区对数尺度均衡、FP64 二次杠杆投影、单 Cholesky `RDR-8` 求解（较 `eigh` 提速 `23–35×`）与 0-FLOP 锚定 `CoNorm` 1D 归一化层合并。**PythaFold** 彻底消除百 GB 级 FP32 Gram 缓存（`0 GB` Gram），在洁净专家子空间内执行逐块可折叠非线性函数传输，并原生解锁 MoE Top-K 路由器与 3D 专家的联合优化，完成后代数无损折回原生 BF16 权重。
 
-#### `CalibFlow` vs. `TR-CalibFlow` 选型与选专家速查
-
-**`TR-CalibFlow`**（Trust-Region CalibFlow，信赖域谱流）与标准 `CalibFlow` 共享同一求解核心（`--baseline calibflow`），核心差别在于开启相对范数信赖域截断（`--calibflow-trust-cap τ > 0`）与零初始化 Landweber 谱流（`--calibflow-init-mode zero`）：保留每个专家的更新方向，同时将异常大范数更新封顶在 `τ · ||W_base||_F` 以内，防止个别重训过猛的专家拉爆基座通用与安全边界：
+#### 前沿求解器选型：`InvSpec`、`PythaFold`、`CalibFlow / TR-CalibFlow` 与 `ModuleFit`
 
 | 规模与场景 | 推荐算法 | 核心参数 | 选型依据 |
 | :--- | :--- | :--- | :--- |
+| **9B–12B+ 稠密 / 混合多模态** | **`InvSpec`** | `--baseline invspec --lambda-gen 1.0 --general-data ...` | 25 榜 Qwen3.5-9B（`98.10%`）与 Gemma-4-12B-IT（`98.93%`）帕累托第 1，提速 `23–35×`，对抗污染中位权重漂移仅 `0.0002%`。 |
+| **256E+ 稀疏 MoE / 零 Gram 存储预算** | **`PythaFold`** | `--baseline pythafold --parameter-scope qwen4-moe --general-data ... --general-samples 72` | **`0 GB` Gram**（省 `>360 GB`），原生解锁 `40/40` 层 Top-8 路由（35B MoE 8 榜均值超冻结路由 `CalibFlow` `+3.27`），跨范式 4B 13 榜总第 1（`67.44%`）。 |
 | **0.8B–2B 稠密高密度池（`K ≥ 12`）** | **`ModuleFit`** | `--baseline modulefit` | 线性 → 注意力 → FFN → 整块分层拟合，彻底避免小模型高密度坍塌（`K=16`）。 |
-| **0.8B–9B 稠密均衡池（`K ≤ 10`）** | **`CalibFlow`** | `--baseline calibflow --lambda-gen 1.0`（`trust_cap=0.0`） | 不限幅全油门释放专家增益，在更新幅度均衡的中小模型池中专长吸收上限最高。 |
-| **27B–31B 异构社区稠密池** | **`TR-CalibFlow`** | `--calibflow-init-mode zero --calibflow-trust-cap 0.35 --lambda-gen 1.0` | 驯服社区异构专家间高达 `185×` 的更新能量跨度，兼顾高吸收与通用稳定性。 |
-| **35B–125B+ 稀疏 MoE（256E–512E）** | **`TR-CalibFlow-MoE`** | `--calibflow-init-mode zero --calibflow-trust-cap 0.025 --lambda-gen 1.0 --calibflow-moe-lambda-ratio 1.0` | 叠加 3D 未路由切片保护（`α_{k,e}=0`）与 MoE 层同步安全锚点，杜绝路由漂移与安全擦除。 |
+| **27B–31B 异构社区稠密池** | **`TR-CalibFlow`** | `--baseline calibflow --calibflow-init-mode zero --calibflow-trust-cap 0.35 --lambda-gen 1.0` | 驯服社区异构专家间高达 `185×` 的更新能量跨度，兼顾高吸收与通用稳定性。 |
+| **35B–125B+ 稀疏 MoE（Gram 锚定线）** | **`TR-CalibFlow-MoE`** | `--baseline calibflow --calibflow-init-mode zero --calibflow-trust-cap 0.025 --lambda-gen 1.0 --calibflow-moe-lambda-ratio 1.0` | 叠加 3D 未路由切片保护（`α_{k,e}=0`）与 MoE 层同步安全锚点，配合手工信赖域截断稳锁基线。 |
 
 > **选专家 5 步实战口诀**（完整 10 条铁律见 [`skills/unimerge-auto-merge/SKILL.md`](skills/unimerge-auto-merge/SKILL.md)）：**① 查血统与协议**（同基座/词表、Apache-2.0/MIT，剔除纯量化壳与去审查变体）→ **② 按规模定 $K$**（稠密 8–10、百 B MoE 5–8 宁缺毋滥）→ **③ 选正交单峰冠军**（每赛道只留 1 位相对 Base 有真增量的强专家，优先 Full BF16）→ **④ 配对冲平衡器**（长思考配 Anti-Slop/收口、Chart/OCR 保 GUI/Grounding、必留 **Safety 专家 + 通用安全零目标锚点** `λ_gen>0`）→ **⑤ 绑定 1:1 验收集**（同时追踪 Strict Absorption 与 Common-7/8 General Retention）。
 
@@ -317,15 +318,15 @@ Uni-merge/
 |-- backends/
 |   |-- pmb/                  # 参数空间融合基线与 WUDI
 |   |-- smb/                  # 样本依赖融合基线与 RegMean
-|   |   |-- smb/              # CADS-Flow、CalibFlow、ModuleFit 等核心求解器
+|   |   |-- smb/              # CADS-Flow、CalibFlow、InvSpec、PythaFold、ModuleFit 等核心求解器
 |   |   |-- regmean/          # 分层 RegMean
 |   |   `-- tests/
 |   `-- empp/                 # Expert Merging++ 与测试
 |-- configs/
 |   |-- launcher.json         # 默认随机种子与校准预算配置
-|   |-- with-vision/          # 17 套全模态参数范围预设
-|   |-- without-vision/       # 17 套纯语言参数范围预设
-|   |-- gemma4/               # 17 套 Gemma-4-12B-IT（gemma4_unified / gemma4）参数范围预设
+|   |-- with-vision/          # 19 套全模态参数范围预设
+|   |-- without-vision/       # 19 套纯语言参数范围预设
+|   |-- gemma4/               # 19 套 Gemma-4-12B-IT（gemma4_unified / gemma4）参数范围预设
 |   |-- qwen4-moe/            # Qwen4-35B-A3B 稀疏 MoE 参数范围与专家清单
 |   |-- qwen4-exp/            # Qwen3.8-Flash-Next (125B+) 稀疏 MoE 参数范围预设
 |   |-- qwen35-moe/           # Qwen3.5-MoE 参数范围预设
@@ -359,7 +360,7 @@ Uni-merge/
 
 **自定义参数范围**
 
-`configs/with-vision/` 与 `configs/without-vision/` 下包含 34 份按算法独立配置的预设文件。你可以复制任意预设修改，并将自定义 JSON 文件或目录的绝对路径传给 `--parameter-scope`。
+`configs/with-vision/` 与 `configs/without-vision/` 下包含 38 份按算法独立配置的预设文件。你可以复制任意预设修改，并将自定义 JSON 文件或目录的绝对路径传给 `--parameter-scope`。
 
 以下为一个纯语言 CalibFlow 范围配置示例：
 
@@ -426,9 +427,9 @@ MergeBench-VL 开源了基于 **Qwen3.5-9B** 与 **Gemma-4-12B-IT** 两大基座
 
 - **双家族各专家验证/校准数据集**（[`validation_dataset/` ↗](https://huggingface.co/inclusionAI/MergeBench-VL/blob/main/validation_dataset/README.md)）：按模型家族独立组织（`validation_dataset/{Qwen3.5-9B,Gemma-4-12B-IT}/`），覆盖 6 大领域、共享 **34,269 张图像**（`image.zip`，约 7.23 GB）——每家族均包含 **`1k/`**（每领域 1,024 条 / 每家族 6,144 条，基座错、专家对样本）、**`3k/`**（每领域 3,000 条 / 每家族 18,000 条，训练池随机校准样本）与 **`expert_responses_256/`**（每领域 256 条 / 每家族 1,536 条，贪心解码专家回复）。
 - 请先[导入校准文件](docs/CALIBRATION_DATA.md#import-mergebench-vl)（`python scripts/prepare_calib.py --import-mergebench ...`），将相对图像路径转为绝对路径并移除参考答案。
-- **原生支持 Gemma-4-12B-IT（`gemma4_unified` 与 `gemma4`）**：传入 `--parameter-scope gemma4`（详见 [`configs/gemma4/`](configs/gemma4/)）即可直接在 MergeBench-VL 的 Gemma-4 专家上运行全部 17 种基线（覆盖 PMB 与 SMB，含 `calibflow`、`cads-flow` 与 `modulefit`），自动兼容 tied `lm_head.weight`、混合滑动/全注意力前向回放及音频分支冻结。
+- **原生支持 Gemma-4-12B-IT（`gemma4_unified` 与 `gemma4`）**：传入 `--parameter-scope gemma4`（详见 [`configs/gemma4/`](configs/gemma4/)）即可直接在 MergeBench-VL 的 Gemma-4 专家上运行全部 19 种基线（覆盖 PMB 与 SMB，含 `invspec`、`pythafold`、`calibflow`、`cads-flow` 与 `modulefit`），自动兼容 tied `lm_head.weight`、混合滑动/全注意力前向回放及音频分支冻结。
 
-从 [HF Hub: inclusionAI/MergeBench-VL](https://huggingface.co/inclusionAI/MergeBench-VL)（Apache-2.0）下载 12 个专家权重与配套验证/校准集，即可直接接入 [Uni-merge 的 17 种融合基线](#methods)，开展公平、可复现的跨架构对比实验。
+从 [HF Hub: inclusionAI/MergeBench-VL](https://huggingface.co/inclusionAI/MergeBench-VL)（Apache-2.0）下载 12 个专家权重与配套验证/校准集，即可直接接入 [Uni-merge 的 19 种融合基线](#methods)，开展公平、可复现的跨架构对比实验。
 
 <a id="quick-start"></a>
 ## ⚡ 快速开始
@@ -535,7 +536,7 @@ python scripts/auto_merge.py plan --base Qwen/Qwen3.5-9B \
 
 | 参数 | 说明 |
 | :--- | :--- |
-| `--baseline` | 必填，从上方 17 种基线表中选择融合算法名或别名。 |
+| `--baseline` | 必填，从上方 19 种基线表中选择融合算法名或别名。 |
 | `--base` | 必填，共享基座模型的本地绝对路径。 |
 | `--expert NAME=PATH` | 必填（至少传入两次，`K ≥ 2`），为每个专家指定唯一角色名与权重目录。 |
 | `--dataset NAME=PATH`、`--data` | 样本依赖类算法所需，按角色名绑定对应校准 JSONL 文件。 |

@@ -21,8 +21,8 @@ class ScopeTests(unittest.TestCase):
         for folder in ('with-vision', 'without-vision'):
             d = ROOT / 'configs' / folder
             self.assertTrue(d.is_dir(), folder)
-            files = sorted(p.stem for p in d.glob('*.json'))
-            self.assertEqual(len(files), 17)
+            files = sorted(p.stem for p in d.glob('*.json') if not p.name.startswith('experts_'))
+            self.assertEqual(len(files), 19)
             self.assertEqual(files, sorted(baseline.METHODS))
             for method in baseline.METHODS:
                 pol = scope.preset(folder, method)

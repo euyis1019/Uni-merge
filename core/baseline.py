@@ -28,18 +28,57 @@ WUDI = PACKAGE / 'backends/pmb/wudi'
 REGMEAN = PACKAGE / 'backends/smb/regmean'
 COMBINATIONS = {'ta-svc': 'svc', 'ta-csp': 'csp', 'mean-svc': 'svc', 'mean-csp': 'csp'}
 METHODS = ('mean', 'ta', *COMBINATIONS, 'optmerge', 'poe-ebm', 'wudi', 'regmean',
-           'esm', 'regmean-plusplus', 'modulefit', 'cads-flow', 'cads-flow-irls', 'calibflow', 'expert-merging-plus')
+           'esm', 'regmean-plusplus', 'modulefit', 'cads-flow', 'cads-flow-irls', 'calibflow',
+           'invspec', 'pythafold', 'expert-merging-plus')
 METHOD_CHOICES = (*METHODS, 'svc', 'csp')
 CADS_METHODS = ('cads-flow', 'cads-flow-irls', 'calibflow')
-CALIBFLOW_FLAGS = ('general_data', 'lambda_gen', 'general_samples', 'calibflow_reweight_mode',
-                  'calibflow_time_horizon', 'calibflow_gamma_max', 'calibflow_tau', 'calibflow_min_scale',
-                  'calibflow_init_mode', 'calibflow_trust_cap', 'calibflow_moe_lambda_ratio')
-ALIASES = {'cads-flow-v2': 'calibflow', 'task-arithmetic':'ta', 'regmean++':'regmean-plusplus', 'module-fit':'modulefit', 'cads':'cads-flow', 'cads-step1':'cads-flow', 'cads-irls':'cads-flow-irls', 'empp':'expert-merging-plus',
-           'em++':'expert-merging-plus', 'expert-merging++':'expert-merging-plus', 'poe':'poe-ebm'}
-SAMPLES = {'regmean':256, 'esm':32, 'regmean-plusplus':256, 'modulefit':256, 'cads-flow':256, 'cads-flow-irls':256, 'calibflow':256, 'expert-merging-plus':10}
+SPECTRAL_FLOW_METHODS = (*CADS_METHODS, 'invspec')
+CALIBFLOW_ONLY_FLAGS = (
+    'calibflow_reweight_mode', 'calibflow_time_horizon', 'calibflow_gamma_max', 'calibflow_tau',
+    'calibflow_min_scale', 'calibflow_init_mode', 'calibflow_trust_cap', 'calibflow_moe_lambda_ratio',
+)
+CALIBFLOW_FLAGS = ('general_data', 'lambda_gen', 'general_samples', *CALIBFLOW_ONLY_FLAGS)
+INVSPEC_BOOL_FLAGS = frozenset({'invspec_project_proxy', 'invspec_conorm', 'invspec_consensus_anchor',
+                                'invspec_use_struct_gate', 'invspec_use_dedup'})
+INVSPEC_ONLY_FLAGS = (
+    'invspec_solver', 'invspec_init_mode', 'invspec_time_horizon', 'invspec_tikhonov_tau',
+    'invspec_tikhonov_mode', 'invspec_tikhonov_mix', 'invspec_project_proxy', 'invspec_beta_energy',
+    'invspec_energy_deadzone', 'invspec_inv_energy_min', 'invspec_inv_energy_max', 'invspec_rho_gen',
+    'invspec_lambda_iso', 'invspec_alpha_override', 'invspec_conorm', 'invspec_consensus_anchor',
+    'invspec_scale_anchor_mode', 'invspec_use_struct_gate', 'invspec_use_dedup', 'invspec_max_dstar_ratio',
+)
+INVSPEC_FLAGS = ('general_data', 'lambda_gen', 'general_samples', *INVSPEC_ONLY_FLAGS)
+PYTHAFOLD_BOOL_FLAGS = frozenset({
+    'pythafold_use_scalar', 'pythafold_use_channel', 'pythafold_adapt_norms',
+    'pythafold_auto_pd_gen_scale', 'pythafold_use_struct_gate', 'pythafold_use_dedup',
+    'pythafold_offload_targets_cpu',
+})
+PYTHAFOLD_ONLY_FLAGS = (
+    'pythafold_loss_mode', 'pythafold_basis_mode', 'pythafold_steps', 'pythafold_vis_steps',
+    'pythafold_lr', 'pythafold_scalar_lr_mult', 'pythafold_batch_per_dom', 'pythafold_lora_rank',
+    'pythafold_use_scalar', 'pythafold_use_channel', 'pythafold_adapt_norms', 'pythafold_mid_weight',
+    'pythafold_rho_gen', 'pythafold_eta_traj', 'pythafold_eta_gen', 'pythafold_gamma_orth',
+    'pythafold_auto_pd_gen_scale', 'pythafold_basis_norm_cap', 'pythafold_trust_mu',
+    'pythafold_use_struct_gate', 'pythafold_use_dedup', 'pythafold_init_energy_beta',
+    'pythafold_init_trust_cap', 'pythafold_offload_targets_cpu',
+)
+PYTHAFOLD_FLAGS = ('general_data', 'general_samples', *PYTHAFOLD_ONLY_FLAGS)
+ALIASES = {
+    'cads-flow-v2': 'calibflow', 'task-arithmetic': 'ta', 'regmean++': 'regmean-plusplus',
+    'module-fit': 'modulefit', 'cads': 'cads-flow', 'cads-step1': 'cads-flow',
+    'cads-irls': 'cads-flow-irls', 'empp': 'expert-merging-plus',
+    'em++': 'expert-merging-plus', 'expert-merging++': 'expert-merging-plus', 'poe': 'poe-ebm',
+    'inv-spec': 'invspec', 'calibflow-v2': 'invspec', 'calibflow-inv': 'invspec',
+    'pytha-fold': 'pythafold', 'foldmerge': 'pythafold', 'fold-merge': 'pythafold', 'pd-fbt': 'pythafold',
+}
+SAMPLES = {
+    'regmean': 256, 'esm': 32, 'regmean-plusplus': 256, 'modulefit': 256,
+    'cads-flow': 256, 'cads-flow-irls': 256, 'calibflow': 256,
+    'invspec': 256, 'pythafold': 24, 'expert-merging-plus': 10,
+}
 VISUAL_POLICIES = ('exclude_text_only', 'include_all', 'freeze_base', 'weight_only', 'freeze_vision')
 VISUAL_POLICY_CANON = {'exclude_text_only': 'exclude_text_only', 'include_all': 'include_all', 'weight_only': 'include_all', 'freeze_base': 'freeze_base', 'freeze_vision': 'freeze_base'}
-VISUAL_POLICY_METHODS = ('regmean-plusplus', 'modulefit', *CADS_METHODS)
+VISUAL_POLICY_METHODS = ('regmean-plusplus', 'modulefit', *SPECTRAL_FLOW_METHODS, 'pythafold')
 
 
 def read(path): return json.loads(Path(path).read_bytes())
@@ -135,7 +174,7 @@ def request(args):
     paths = [Path(base), *(Path(p) for _,p in experts)]
     if len(set(paths)) != len(paths): raise ValueError('source checkpoints must be distinct')
     options = {}
-    if method in ('esm', 'regmean-plusplus', 'modulefit', *CADS_METHODS):
+    if method in ('esm', 'regmean-plusplus', 'modulefit', *SPECTRAL_FLOW_METHODS, 'pythafold'):
         seed_mode = getattr(args, 'sample_seed_mode', None) or 'role_hash'
         if seed_mode not in ('role_hash', 'position', 'legacy'):
             raise ValueError('invalid sample seed mode')
@@ -146,12 +185,22 @@ def request(args):
         raise ValueError('--visual-policy and --cads-visual-policy disagree')
     explicit_vp = vp if vp is not None else cvp
     if explicit_vp is not None and method not in VISUAL_POLICY_METHODS:
-        raise ValueError('--visual-policy is only supported for RegMean++, ModuleFit, and CADS methods')
+        raise ValueError('--visual-policy is only supported for RegMean++, ModuleFit, CADS, InvSpec, and PythaFold methods')
     anchor = getattr(args, 'cads_anchor_model', None)
     mode = getattr(args, 'cads_anchor_mode', None)
     cache = getattr(args, 'cads_gram_cache', None)
-    if method != 'calibflow' and any(getattr(args, k, None) is not None for k in CALIBFLOW_FLAGS):
-        raise ValueError('general anchor and CalibFlow options require calibflow')
+    if method != 'calibflow' and any(getattr(args, k, None) is not None for k in CALIBFLOW_ONLY_FLAGS):
+        raise ValueError('CalibFlow options require calibflow')
+    if method != 'invspec' and any(getattr(args, k, None) is not None for k in INVSPEC_ONLY_FLAGS):
+        raise ValueError('InvSpec options require invspec')
+    if method != 'pythafold' and any(getattr(args, k, None) is not None for k in PYTHAFOLD_ONLY_FLAGS):
+        raise ValueError('PythaFold options require pythafold')
+    if method not in ('calibflow', 'invspec', 'pythafold') and (
+        getattr(args, 'general_data', None) is not None or getattr(args, 'general_samples', None) is not None
+    ):
+        raise ValueError('--general-data and --general-samples require calibflow, invspec, or pythafold')
+    if method not in ('calibflow', 'invspec') and getattr(args, 'lambda_gen', None) is not None:
+        raise ValueError('--lambda-gen requires calibflow or invspec')
     if method == 'calibflow':
         from backends.smb.smb.cads_settings import DEFAULT_CALIBFLOW, validate_settings
         if anchor is None and mode != 'expert_native':
@@ -164,16 +213,50 @@ def request(args):
             general = pairs(['general=' + options['general_data']], 'data')[0][1]
             options['general_data'] = general
             paths.append(Path(general))
+    elif method == 'invspec':
+        from backends.smb.smb.invspec_settings import DEFAULT_INVSPEC, validate_settings as validate_invspec
+        if anchor is None and mode != 'expert_native':
+            anchor = base
+        for flag in INVSPEC_FLAGS:
+            value = getattr(args, flag, None)
+            key = flag.removeprefix('invspec_')
+            if value is None:
+                options[flag] = DEFAULT_INVSPEC[key]
+            elif flag in INVSPEC_BOOL_FLAGS:
+                options[flag] = bool(value)
+            else:
+                options[flag] = value
+        validate_invspec({'mode': 'invspec', **{k.removeprefix('invspec_'): options[k] for k in INVSPEC_FLAGS}})
+        if options['general_data']:
+            general = pairs(['general=' + options['general_data']], 'data')[0][1]
+            options['general_data'] = general
+            paths.append(Path(general))
+    elif method == 'pythafold':
+        from backends.smb.smb.pythafold_settings import DEFAULT_PYTHAFOLD, validate_settings as validate_pythafold
+        for flag in PYTHAFOLD_FLAGS:
+            value = getattr(args, flag, None)
+            key = flag.removeprefix('pythafold_')
+            if value is None:
+                options[flag] = DEFAULT_PYTHAFOLD[key]
+            elif flag in PYTHAFOLD_BOOL_FLAGS:
+                options[flag] = bool(value)
+            else:
+                options[flag] = value
+        validate_pythafold({'mode': 'pythafold', **{k.removeprefix('pythafold_'): options[k] for k in PYTHAFOLD_FLAGS}})
+        if options['general_data']:
+            general = pairs(['general=' + options['general_data']], 'data')[0][1]
+            options['general_data'] = general
+            paths.append(Path(general))
     if cache is not None:
-        if method not in CADS_METHODS or not anchor:
-            raise ValueError('--cads-gram-cache requires a CADS frozen anchor')
+        if method not in SPECTRAL_FLOW_METHODS or not anchor:
+            raise ValueError('--cads-gram-cache requires a CADS or InvSpec frozen anchor')
         cache = clean(cache)
         if cache.exists() and not cache.is_dir():
             raise ValueError('--cads-gram-cache must be a directory')
         if owner.is_relative_to(cache) or cache.is_relative_to(owner):
             raise ValueError('run overlaps --cads-gram-cache')
         options['cads_gram_cache'] = str(cache)
-    if method in CADS_METHODS:
+    if method in SPECTRAL_FLOW_METHODS:
         if anchor is not None:
             anchor = str(clean(anchor))
             if anchor != base:
@@ -192,9 +275,9 @@ def request(args):
                        visual_policy=chosen_vp)
     else:
         if mode is not None or anchor is not None:
-            raise ValueError('CADS anchor options require a CADS method')
+            raise ValueError('CADS anchor options require a CADS or InvSpec method')
         if method in VISUAL_POLICY_METHODS:
-            chosen_vp = explicit_vp or scope_policy.get('visual_policy')
+            chosen_vp = explicit_vp or scope_policy.get('visual_policy') or scope_policy.get('cads_visual_policy')
             if chosen_vp is not None:
                 options['visual_policy'] = chosen_vp
     if any(owner.is_relative_to(p) or p.is_relative_to(owner) for p in paths):
@@ -233,7 +316,7 @@ def backend_for(method):
     method = ALIASES.get(method, method)
     if method == 'wudi': return 'pmb'
     if method == 'regmean': return 'smb'
-    return 'smb' if method in {'esm','regmean-plusplus','modulefit',*CADS_METHODS} else 'empp' if method == 'expert-merging-plus' else 'pmb'
+    return 'smb' if method in {'esm','regmean-plusplus','modulefit',*SPECTRAL_FLOW_METHODS,'pythafold'} else 'empp' if method == 'expert-merging-plus' else 'pmb'
 
 
 def _use_streaming_pmb_wudi(req):
@@ -284,7 +367,7 @@ def config_for(req):
         else:
             cfg['settings']['task_weights'] = {e['name']:1. for e in req['experts']}
             cfg['settings']['max_new_tokens'] = 512
-    if req['method'] in ('esm', 'regmean-plusplus', 'modulefit', *CADS_METHODS):
+    if req['method'] in ('esm', 'regmean-plusplus', 'modulefit', *SPECTRAL_FLOW_METHODS, 'pythafold'):
         cfg['sample_seed_mode'] = req.get('sample_seed_mode', 'role_hash')
         cfg['parameter_scope_name'] = req.get('parameter_scope_name', 'with-vision')
     if 'visual_policy' in req and req['visual_policy'] is not None:
@@ -313,6 +396,24 @@ def config_for(req):
             c_opts['gram_cache_dir'] = req['cads_gram_cache']
         c_opts.update({k.removeprefix('calibflow_'): req[k] for k in CALIBFLOW_FLAGS if k in req})
         cfg['settings']['cads_flow'] = resolve_settings({'cads_flow': c_opts}, req['method'], base_path=req['base'])
+    if req['method'] == 'invspec':
+        from backends.smb.smb.invspec_settings import resolve_settings as resolve_invspec
+        i_opts = {name: req['cads_' + name] for name in ('gram_mode', 'anchor_mode', 'anchor_model', 'visual_policy')
+                  if 'cads_' + name in req}
+        if 'visual_policy' in req and 'visual_policy' not in i_opts:
+            i_opts['visual_policy'] = req['visual_policy']
+        if 'cads_max_positions' in req:
+            i_opts['max_positions_per_prompt'] = req['cads_max_positions']
+        if 'cads_gram_cache' in req:
+            i_opts['gram_cache_dir'] = req['cads_gram_cache']
+        i_opts.update({k.removeprefix('invspec_'): req[k] for k in INVSPEC_FLAGS if k in req})
+        cfg['settings']['invspec'] = resolve_invspec({'invspec': i_opts}, base_path=req['base'])
+    if req['method'] == 'pythafold':
+        from backends.smb.smb.pythafold_settings import resolve_settings as resolve_pythafold
+        p_opts = {k.removeprefix('pythafold_'): req[k] for k in PYTHAFOLD_FLAGS if k in req}
+        if 'visual_policy' in req and req['visual_policy'] is not None:
+            p_opts['visual_policy'] = req['visual_policy']
+        cfg['settings']['pythafold'] = resolve_pythafold({'pythafold': p_opts})
     return cfg
 
 
@@ -637,7 +738,7 @@ def status(owner):
 
 
 def add_calibration_options(parser):
-    parser.add_argument('--general-data', help='CalibFlow zero-target Base prompt JSONL')
+    parser.add_argument('--general-data', help='Zero-target Base general-anchor prompt JSONL (CalibFlow, InvSpec, PythaFold)')
     parser.add_argument('--lambda-gen', type=float)
     parser.add_argument('--general-samples', type=int)
     parser.add_argument('--calibflow-reweight-mode', choices=('smooth_tanh', 'hard_clip', 'none'))
@@ -648,17 +749,63 @@ def add_calibration_options(parser):
     parser.add_argument('--calibflow-init-mode', choices=('sum', 'mean', 'zero'))
     parser.add_argument('--calibflow-trust-cap', type=float)
     parser.add_argument('--calibflow-moe-lambda-ratio', type=float)
+    # InvSpec options (Single-Cholesky RDR-8 Invariant Rational Spectral Flow)
+    parser.add_argument('--invspec-solver', choices=('rdr8_f64', 'rdr8_f32', 'cram3', 'cholesky', 'chol64'))
+    parser.add_argument('--invspec-init-mode', choices=('zero', 'mean', 'uniform_mean'))
+    parser.add_argument('--invspec-time-horizon', type=float)
+    parser.add_argument('--invspec-tikhonov-tau', type=float)
+    parser.add_argument('--invspec-tikhonov-mode', choices=('quad_f64', 'quad_f32', 'linear_f64', 'linear_f32'))
+    parser.add_argument('--invspec-tikhonov-mix', type=float)
+    parser.add_argument('--invspec-project-proxy', type=int, choices=(0, 1))
+    parser.add_argument('--invspec-beta-energy', type=float)
+    parser.add_argument('--invspec-energy-deadzone', type=float)
+    parser.add_argument('--invspec-inv-energy-min', type=float)
+    parser.add_argument('--invspec-inv-energy-max', type=float)
+    parser.add_argument('--invspec-rho-gen', type=float)
+    parser.add_argument('--invspec-lambda-iso', type=float)
+    parser.add_argument('--invspec-alpha-override', type=float)
+    parser.add_argument('--invspec-conorm', type=int, choices=(0, 1))
+    parser.add_argument('--invspec-consensus-anchor', type=int, choices=(0, 1))
+    parser.add_argument('--invspec-scale-anchor-mode', choices=('proportional', 'fixed'))
+    parser.add_argument('--invspec-use-struct-gate', type=int, choices=(0, 1))
+    parser.add_argument('--invspec-use-dedup', type=int, choices=(0, 1))
+    parser.add_argument('--invspec-max-dstar-ratio', type=float)
+    # PythaFold options (Zero-Gram Foldable Pythagorean Block Transport)
+    parser.add_argument('--pythafold-loss-mode', choices=('proj_decoupled', 'mse'))
+    parser.add_argument('--pythafold-basis-mode', choices=('uncentered', 'centered'))
+    parser.add_argument('--pythafold-steps', type=int)
+    parser.add_argument('--pythafold-vis-steps', type=int)
+    parser.add_argument('--pythafold-lr', type=float)
+    parser.add_argument('--pythafold-scalar-lr-mult', type=float)
+    parser.add_argument('--pythafold-batch-per-dom', type=int)
+    parser.add_argument('--pythafold-lora-rank', type=int)
+    parser.add_argument('--pythafold-use-scalar', type=int, choices=(0, 1))
+    parser.add_argument('--pythafold-use-channel', type=int, choices=(0, 1))
+    parser.add_argument('--pythafold-adapt-norms', type=int, choices=(0, 1))
+    parser.add_argument('--pythafold-mid-weight', type=float)
+    parser.add_argument('--pythafold-rho-gen', type=float)
+    parser.add_argument('--pythafold-eta-traj', type=float)
+    parser.add_argument('--pythafold-eta-gen', type=float)
+    parser.add_argument('--pythafold-gamma-orth', type=float)
+    parser.add_argument('--pythafold-auto-pd-gen-scale', type=int, choices=(0, 1))
+    parser.add_argument('--pythafold-basis-norm-cap', type=float)
+    parser.add_argument('--pythafold-trust-mu', type=float)
+    parser.add_argument('--pythafold-use-struct-gate', type=int, choices=(0, 1))
+    parser.add_argument('--pythafold-use-dedup', type=int, choices=(0, 1))
+    parser.add_argument('--pythafold-init-energy-beta', type=float)
+    parser.add_argument('--pythafold-init-trust-cap', type=float)
+    parser.add_argument('--pythafold-offload-targets-cpu', type=int, choices=(0, 1))
     parser.add_argument('--cads-gram-cache', help='Shared frozen-carrier Gram cache directory')
     parser.add_argument('--sample-seed-mode', choices=('role_hash', 'position', 'legacy'),
                         help='SMB sample seed and order: role hash (default), positional seed, or original positional reservoir')
     parser.add_argument('--visual-policy', choices=VISUAL_POLICIES, default=None,
-                        help='Visual tower merge policy across ModuleFit, RegMean++, and CADS-Flow')
+                        help='Visual tower merge policy across RegMean++, ModuleFit, CADS-Flow, InvSpec, and PythaFold')
     parser.add_argument('--cads-gram-mode', choices=('paper_prompt_norm', 'pooled_all_token'), default='paper_prompt_norm')
     parser.add_argument('--cads-max-positions', type=int, default=32)
     parser.add_argument('--cads-anchor-model', help='Frozen activation carrier checkpoint (implies anchor mode)')
     parser.add_argument('--cads-anchor-mode', choices=('expert_native', 'anchor'))
     parser.add_argument('--cads-visual-policy', choices=VISUAL_POLICIES, default=None,
-                        help='Alias for --visual-policy (default for CADS-Flow: exclude_text_only)')
+                        help='Alias for --visual-policy (default for CADS-Flow/InvSpec/PythaFold: exclude_text_only)')
 
 
 def main():

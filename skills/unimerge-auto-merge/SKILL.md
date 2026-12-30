@@ -9,7 +9,7 @@ description: >-
 
 Run from the Uni-merge repository root. Keep the requested base, specialist roles, GPU allocation, and output location. Stop at the requested stage.
 
-This workflow prepares answer-free calibration inputs for **all activation-calibrated baselines** in Uni-merge (including `calibflow`, `cads-flow`, `modulefit`, `regmean-plusplus`, `esm`, and `regmean`) and skips data collection for data-free baselines (`wudi`, `optmerge`, `ta`, `mean`).
+This workflow prepares answer-free calibration inputs for **all activation-calibrated baselines** in Uni-merge (including `invspec`, `pythafold`, `calibflow`, `cads-flow`, `modulefit`, `regmean-plusplus`, `esm`, and `regmean`) and skips data collection for data-free baselines (`wudi`, `optmerge`, `ta`, `mean`).
 
 ## 1. Discover, profile, and audit licenses
 
@@ -42,16 +42,17 @@ Apply these rules distilled across 0.8B–125B dense and Sparse-MoE merges (487-
 9. **Verified positive delta over Base**: Prefer verifiable `Score(Expert) > Score(Base)` on a concrete target benchmark over popularity; on strong frontier bases (27B–125B), unverified fine-tunes often underperform Base and add pure variance.
 10. **Bind every specialist 1:1 to evaluation**: Map each selected expert to 1–2 target specialist benchmarks (for Strict Absorption) plus a fixed Common-7/8 generalist suite (for General Retention) before merging.
 
-### Solver Selection: `CalibFlow` vs. `TR-CalibFlow` vs. `ModuleFit`
+### Solver Selection: `InvSpec`, `PythaFold`, `CalibFlow / TR-CalibFlow`, & `ModuleFit`
 
-All CalibFlow variants share the same dual-subspace continuous-time spectral flow (`--baseline calibflow --lambda-gen 1.0`); `TR-CalibFlow` activates a per-layer / per-MoE-slice Frobenius **Trust-Region Cap** (`--calibflow-trust-cap τ > 0`) that preserves update direction while capping outlier full-SFT magnitudes to `τ · ||W_base||_F`:
+All spectral-flow variants (`calibflow`, `invspec`) share frozen-Base Gram calibration, while `pythafold` eliminates Gram caches completely (`0 GB` Gram) via foldable block-wise nonlinear transport that unlocks MoE routers (`mlp.gate`):
 
 | Regime | Recommended Solver | Key Flags | When to Pick |
 | :--- | :--- | :--- | :--- |
+| **9B–12B+ Dense / Hybrid VLM** | **`invspec`** | `--baseline invspec --lambda-gen 1.0 --general-data ...` | Best Pareto frontier on 25-bench Qwen3.5-9B & Gemma-4-12B-IT (`23–35×` faster than `eigh`, zero clone/noise drift, 0-FLOP `CoNorm`). |
+| **256E+ Sparse-MoE / 0-GB Gram** | **`pythafold`** | `--baseline pythafold --parameter-scope qwen4-moe --general-data ... --general-samples 72` | **0 GB Gram**, natively unlocks MoE Top-K routers alongside 3D experts and 1D norms; #1 on cross-regime 4B & 35B MoE 8-bench general suite. |
 | **0.8B–2B Dense (high conflict / `K ≥ 12`)** | **`modulefit`** | `--baseline modulefit` | Compact capacity where hierarchical linear → attention → FFN → block fitting shines. |
-| **0.8B–9B Dense (balanced pool)** | **`calibflow`** | `--baseline calibflow --lambda-gen 1.0 --calibflow-trust-cap 0.0` | Uncapped step size maximizes specialist absorption on moderate-variance dense pools. |
-| **27B–31B Heterogeneous Dense** | **`calibflow` & `TR-CalibFlow`** | `--calibflow-init-mode zero --calibflow-trust-cap 0.35 --lambda-gen 1.0` | Tames heterogeneous community update magnitudes (up to `185×` energy spread) while preserving generalist stability. |
-| **35B–125B+ Sparse-MoE (256E–512E)** | **`TR-CalibFlow-MoE`** | `--calibflow-init-mode zero --calibflow-trust-cap 0.025 --lambda-gen 1.0 --calibflow-moe-lambda-ratio 1.0` | Essential for 3D fused experts: adds Frobenius trust-region capping, unrouted slice protection (`α_{k,e}=0`), and MoE-level safety anchoring. |
+| **27B–31B Heterogeneous Dense** | **`TR-CalibFlow`** | `--baseline calibflow --calibflow-init-mode zero --calibflow-trust-cap 0.35 --lambda-gen 1.0` | Tames heterogeneous community update magnitudes (up to `185×` energy spread) while preserving generalist stability. |
+| **35B–125B+ Sparse-MoE (Gram-anchored)** | **`TR-CalibFlow-MoE`** | `--baseline calibflow --calibflow-init-mode zero --calibflow-trust-cap 0.025 --lambda-gen 1.0 --calibflow-moe-lambda-ratio 1.0` | Adds Frobenius trust-region capping, unrouted slice protection (`α_{k,e}=0`), and MoE-level safety anchoring. |
 
 ## 2. Source or validate answer-free expert calibration data
 

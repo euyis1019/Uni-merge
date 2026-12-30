@@ -11,7 +11,7 @@ from core.checkpoint_audit.util import digest_json as digest, read_json as read,
 
 ROOT = Path(__file__).resolve().parents[1]
 ONLINE_ROOT = Path(__file__).resolve().parents[3]
-METHODS = ('esm', 'regmean-plusplus', 'modulefit', 'cads-flow', 'cads-flow-irls', 'calibflow')
+METHODS = ('esm', 'regmean-plusplus', 'modulefit', 'cads-flow', 'cads-flow-irls', 'calibflow', 'invspec', 'pythafold')
 
 
 def event(event_name, **fields):

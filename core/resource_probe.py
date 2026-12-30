@@ -13,7 +13,8 @@ def cads_memory(cfg, reader):
     policy = cfg['parameter_scope_policy']
     activate(policy)
     k = len(cfg['experts'])
-    freeze = cfg['settings']['cads_flow'].get('visual_policy') in ('freeze_vision', 'freeze_base')
+    flow_opts = cfg['settings'].get('cads_flow') or cfg['settings'].get('invspec') or {}
+    freeze = flow_opts.get('visual_policy') in ('freeze_vision', 'freeze_base')
     replica = workspace = widest = 0
     block_grams = {}
     for key, spec in reader.specs.items():
@@ -44,7 +45,7 @@ def cads_memory(cfg, reader):
         # Expert weights/deltas, initial and final updates, normalized and
         # mixed Grams, H, eigenvectors and FP32 eigensolver scratch.
         workspace = max(workspace, 4 * ((3*k + 6)*out*width + (3*k + 8)*width**2))
-    options = cfg['settings']['cads_flow']
+    options = flow_opts
     general = options.get('general_samples', 256) if options.get('general_data') else 0
     if general:
         workspace += 8 * widest**2
@@ -108,9 +109,14 @@ def main():
                 if len(v['shape'])==2 and (name.startswith('model.visual.') or
                    name.startswith(('model.language_model.', 'model.layers.')) and not re.search(r'lm_head|norm|embed_tokens|bias|ple_embedding|ngram_embedding',name))), default=0)
     estimates = {}
-    if args.method in {'cads-flow','cads-flow-irls','calibflow'}:
+    if args.method in {'cads-flow','cads-flow-irls','calibflow','invspec'}:
         required, estimates = cads_memory(cfg, reader)
         devices=args.gpus.split(',')
+    elif args.method == 'pythafold':
+        # Zero-Gram block-wise foldable transport: only active block + small subspace basis on GPU.
+        required = int(os.environ.get('SMB_MIN_FREE_GIB', '16')) * 1024**3
+        estimates = {'gram_gb': 0.0, 'mode': 'zero_gram_block_transport'}
+        devices = args.gpus.split(',')
     elif args.method in {'esm','regmean-plusplus','modulefit','expert-merging-plus','regmean'}:
         moe_types = ('qwen3_5_moe', 'qwen3_vl_moe', 'qwen3_moe', 'qwen2_moe', 'qwen4_moe', 'qwen4_exp')
         default_gib = '48' if (args.method == 'modulefit' and reader.config.get('model_type') in moe_types) else '78'

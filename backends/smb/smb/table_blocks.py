@@ -29,7 +29,7 @@ def run(model, block, rows, roles, readers, read_input, settings, cached=None, *
         return {key: base_val}, {key: meta}
     roles = [role for role, _ in active_pairs]
     readers = [readers[0], *(r for _, r in active_pairs)]
-    if len(roles) == 1 and method in ('modulefit', 'regmean-plusplus', 'cads-flow', 'cads-flow-irls', 'calibflow'):
+    if len(roles) == 1 and method in ('modulefit', 'regmean-plusplus', 'cads-flow', 'cads-flow-irls', 'calibflow', 'invspec', 'pythafold'):
         donor_val = finite(readers[1].get(key), 'donor ' + key).to(device='cpu', dtype=torch.bfloat16).contiguous()
         donor_role = roles[0]
         prompt_counts = [sum(r['role'] == role for r in rows) if role == donor_role else 0 for role in orig_roles]

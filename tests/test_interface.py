@@ -18,7 +18,7 @@ def args(method='svc',n=5):
 
 class Interface(unittest.TestCase):
     def test_all_methods_two_and_five(self):
-        self.assertEqual(len(b.METHODS), 17)
+        self.assertEqual(len(b.METHODS), 19)
         with tempfile.TemporaryDirectory() as td:
             dfiles = []
             for i in range(5):

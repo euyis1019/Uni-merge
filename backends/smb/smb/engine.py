@@ -10,7 +10,7 @@ import shutil
 import torch
 from core.checkpoint_audit.checkpoints import BYTES, Checkpoint, load_inputs, reader_touches_key, validate_pair
 from core.checkpoint_audit.util import validate_output
-from . import adapter, cads_flow as cf, gram_cache
+from . import adapter, cads_flow as cf, gram_cache, invspec as invs, pythafold as pf
 from .cads_settings import GENERAL_ROLE
 from .common import METHODS, clean, digest, event, finite, identity, lock, model_path, read, save, sha, tensors, write
 from .data import check_images, encode, role_seed, sample_source
@@ -18,6 +18,8 @@ from .kernels import Moments, esm_basis, esm_merge, regmean_merge
 from .numerics import POLICY
 
 VISUAL = ('vision', 'merger')
+NATIVE_FLOW_METHODS = (*cf.METHODS, 'invspec')
+MANIFEST_SIBLING_METHODS = (*cf.METHODS, 'invspec', 'pythafold')
 VISUAL_POLICIES = ('exclude_text_only', 'include_all', 'freeze_base', 'weight_only', 'freeze_vision')
 _VISUAL_POLICY_CANON = {
     'exclude_text_only': 'exclude_text_only',
@@ -26,18 +28,23 @@ _VISUAL_POLICY_CANON = {
     'freeze_base': 'freeze_base',
     'freeze_vision': 'freeze_base',
 }
-VISUAL_POLICY_METHODS = ('regmean-plusplus', 'modulefit', *cf.METHODS)
+VISUAL_POLICY_METHODS = ('regmean-plusplus', 'modulefit', *NATIVE_FLOW_METHODS, 'pythafold')
 
 
 def resolve_visual_policy(cfg, method=None) -> str:
     raw = cfg.get('visual_policy')
     if raw is None:
-        raw = (cfg.get('settings', {}).get('cads_flow') or {}).get('visual_policy')
+        settings = cfg.get('settings', {})
+        raw = (
+            (settings.get('cads_flow') or {}).get('visual_policy')
+            or (settings.get('invspec') or {}).get('visual_policy')
+            or (settings.get('pythafold') or {}).get('visual_policy')
+        )
     if raw is None:
         pol = cfg.get('parameter_scope_policy') or {}
         raw = pol.get('visual_policy') or pol.get('cads_visual_policy')
     if raw is None:
-        raw = 'exclude_text_only' if method in cf.METHODS else 'include_all'
+        raw = 'exclude_text_only' if method in (*NATIVE_FLOW_METHODS, 'pythafold') else 'include_all'
     if raw not in _VISUAL_POLICY_CANON:
         raise ValueError(f'invalid visual_policy: {raw}')
     return _VISUAL_POLICY_CANON[raw]
@@ -131,7 +138,7 @@ def validate_config(cfg):
     if cfg['samples_per_domain']>cfg['sampling_pool_per_domain']:
         raise ValueError('sample budget exceeds pool')
     s=cfg['settings']
-    if set(s)-{'gram_tail_tokens','modulefit','cads_flow'}!={
+    if set(s)-{'gram_tail_tokens','modulefit','cads_flow','invspec','pythafold'}!={
         'dtype','attention','max_pixels','max_input_tokens','cpu_threads','esm_scale','regmean_alpha',
         'esm_variant','input_mode','unsupported_selected_rule'}:
         raise ValueError('unknown/missing algorithm setting')
@@ -140,6 +147,10 @@ def validate_config(cfg):
         mf.validate_settings(s['modulefit'])
     if 'cads_flow' in s and s['cads_flow'] is not None:
         cf.validate_settings(s['cads_flow'])
+    if 'invspec' in s and s['invspec'] is not None:
+        invs.validate_settings(s['invspec'])
+    if 'pythafold' in s and s['pythafold'] is not None:
+        pf.validate_settings(s['pythafold'])
     if 'gram_tail_tokens' in s and (type(s['gram_tail_tokens']) is not int or s['gram_tail_tokens'] < 1):
         raise ValueError('gram_tail_tokens must be a positive integer')
     if (s['dtype'],s['attention'],s['esm_variant'],s['input_mode'],s['unsupported_selected_rule']) != (
@@ -156,7 +167,8 @@ def validate_config(cfg):
 
 
 def load_anchor(cfg, base):
-    path = (cfg['settings'].get('cads_flow') or {}).get('anchor_model')
+    settings = cfg['settings']
+    path = (settings.get('cads_flow') or settings.get('invspec') or {}).get('anchor_model')
     if not path:
         return None
     if clean(path) == clean(cfg['base_path']):
@@ -224,8 +236,16 @@ def prepare(config_path, method, root, fixture=None):
         cfg['settings']['cads_flow'] = cf.resolve_settings(cfg['settings'], method, base_path=cfg['base_path'])
     elif cfg['settings'].get('cads_flow'):
         raise ValueError('cads_flow settings require a CADS method')
+    if method == 'invspec':
+        cfg['settings']['invspec'] = invs.resolve_settings(cfg['settings'], base_path=cfg['base_path'])
+    elif cfg['settings'].get('invspec'):
+        raise ValueError('invspec settings require invspec')
+    if method == 'pythafold':
+        cfg['settings']['pythafold'] = pf.resolve_settings(cfg['settings'])
+    elif cfg['settings'].get('pythafold'):
+        raise ValueError('pythafold settings require pythafold')
     validate_config(cfg)
-    options = cfg['settings'].get('cads_flow') or {}
+    options = cfg['settings'].get('cads_flow') or cfg['settings'].get('invspec') or cfg['settings'].get('pythafold') or {}
     anchor = options.get('anchor_model')
     general = options.get('general_data')
     general_samples = options['general_samples'] if general else 0
@@ -378,10 +398,14 @@ def checked_block(root,state,block):
     if receipt['run_id']!=state['run_id'] or receipt['block']!=block:
         raise ValueError('block receipt identity mismatch')
     values=tensors(folder/'weights.safetensors',receipt['sha256'])
-    if set(values)!=set(block['linear_keys']): raise ValueError('block weight inventory mismatch')
+    if state['method'] == 'pythafold':
+        if not set(block['linear_keys']).issubset(values):
+            raise ValueError('block weight inventory mismatch')
+    elif set(values)!=set(block['linear_keys']):
+        raise ValueError('block weight inventory mismatch')
     expected={r['key']:r for r in state['scope']}
     for k,v in values.items():
-        if list(v.shape)!=expected[k]['shape'] or v.dtype!=(torch.float32 if state['method']=='esm' else torch.bfloat16):
+        if k not in expected or list(v.shape)!=expected[k]['shape'] or v.dtype!=(torch.float32 if state['method']=='esm' else torch.bfloat16):
             raise ValueError('wrong block tensor shape/dtype')
     return values,receipt
 
@@ -412,7 +436,11 @@ def collect(model, block, cached, rows, reader, base, method, expert_count=2, ke
     """Replay the activation carrier. Only expert readers provide solve weights."""
     import torch.nn.functional as F
 
-    options = cf.resolve_settings(settings, method) if method in cf.METHODS else {}
+    options = (
+        cf.resolve_settings(settings, method)
+        if method in cf.METHODS
+        else (invs.resolve_settings(settings) if method == 'invspec' else {})
+    )
     device=adapter.compute_device(model)
     stats={}; deltas={}; modes={}; handles=[]; outputs={}
     moe_stats = {}
@@ -524,7 +552,7 @@ def collect(model, block, cached, rows, reader, base, method, expert_count=2, ke
             # fall back to weight-only curvature (valid_gram=False -> alpha=0).
             empty_general = rows and rows[0]['role'] == GENERAL_ROLE and key in observed
             unrouted_2d_moe = (not m.count) and bool(re.search(r'\.mlp\.experts\.\d+\.', key))
-            if method in cf.METHODS and rows and block['family'] in VISUAL and not m.prompt_count and not empty_general:
+            if method in NATIVE_FLOW_METHODS and rows and block['family'] in VISUAL and not m.prompt_count and not empty_general:
                 raise RuntimeError(f'no visual calibration activations for {rows[0]["role"]}: {key}')
             if not m.count and (block['family'] == 'language' or rows) and not empty_general and not unrouted_2d_moe:
                 raise ValueError('expected calibration activations: ' + key)
@@ -587,6 +615,26 @@ def combine(block, stats, readers, method, settings, device, diagnostic_referenc
                 if gen_stats:
                     metrics[key]['general_prompts'] = gen_stats[key]['prompts']
                     metrics[key]['general_tokens'] = gen_stats[key]['tokens']
+            elif method == 'invspec':
+                value, inv_info = invs.solve_invspec_layer_3d(
+                    base,
+                    readers[1:],
+                    [s[key].get('grams_per_slice') for s in stats],
+                    settings.get('invspec'),
+                    key=key,
+                    general_grams_per_slice=gen_stats[key].get('grams_per_slice') if gen_stats else None,
+                    participating=participating,
+                )
+                values[key] = finite(value, key).cpu()
+                metrics[key] = {
+                    'token_counts': [s[key]['tokens'] for s in stats],
+                    'prompt_counts': [s[key]['prompts'] for s in stats],
+                    'norm': float(torch.linalg.vector_norm(value.float())),
+                    'invspec': inv_info,
+                }
+                if gen_stats:
+                    metrics[key]['general_prompts'] = gen_stats[key]['prompts']
+                    metrics[key]['general_tokens'] = gen_stats[key]['tokens']
             else:
                 active_idx = [i for i, p in enumerate(participating) if p]
                 out_3d = base.to(device='cpu', dtype=torch.bfloat16).clone()
@@ -632,6 +680,7 @@ def combine(block, stats, readers, method, settings, device, diagnostic_referenc
         weights=[r.get(key).to(device,dtype=torch.float32) for r in readers[1:]]
         numerical=[]
         cads_info=None
+        inv_info=None
         if method=='esm':
             active_idx = [i for i, p in enumerate(participating) if p]
             base=readers[0].get(key).to(device,dtype=torch.float32)
@@ -645,6 +694,13 @@ def combine(block, stats, readers, method, settings, device, diagnostic_referenc
                                                      settings.get('cads_flow'),method=method,key=key,
                                                      general_gram=gen_stats[key]['gram'] if gen_stats else None,
                                                      participating=part_arg)
+        elif method=='invspec':
+            base=readers[0].get(key).to(device,dtype=torch.float32)
+            part_arg = None if all(participating) else participating
+            value,inv_info=invs.solve_invspec_layer(base,weights,[s[key]['gram'] for s in stats],
+                                                    settings.get('invspec'),key=key,
+                                                    general_gram=gen_stats[key]['gram'] if gen_stats else None,
+                                                    participating=part_arg)
         else:
             active_idx = [i for i, p in enumerate(participating) if p]
             def diagnostic(report):
@@ -670,13 +726,18 @@ def combine(block, stats, readers, method, settings, device, diagnostic_referenc
             if gen_stats:
                 metrics[key]['general_prompts'] = gen_stats[key]['prompts']
                 metrics[key]['general_tokens'] = gen_stats[key]['tokens']
+        elif method=='invspec':
+            metrics[key]['invspec']=inv_info
+            if gen_stats:
+                metrics[key]['general_prompts'] = gen_stats[key]['prompts']
+                metrics[key]['general_tokens'] = gen_stats[key]['tokens']
         else: metrics[key]['numerics']=numerical[-1]
         event('operator_complete',key=key,method=method,**metrics[key])
     return values,metrics
 
 
 def calibration_rows(rows, block, method):
-    if method in ('regmean-plusplus', 'modulefit', *cf.METHODS) and block['family'] in {'vision', 'merger'}:
+    if method in ('regmean-plusplus', 'modulefit', *NATIVE_FLOW_METHODS, 'pythafold') and block['family'] in {'vision', 'merger'}:
         return [row for row in rows if row.get('images')]
     return rows
 
@@ -736,10 +797,24 @@ def doctor(root,device):
                 cases.append({'block':block,'metrics':metrics,'finite_output':True})
                 del values
                 continue
-            if state['method'] in ('modulefit', 'regmean-plusplus') and block['family'] in VISUAL and len(roles) == 1:
+            if state['method'] in ('modulefit', 'regmean-plusplus', 'pythafold') and block['family'] in VISUAL and len(roles) == 1:
                 values,metrics=single_donor_block(block,roles,sources,rows)
                 cases.append({'block':block,'metrics':metrics,'finite_output':True})
                 del values
+                continue
+            if state['method']=='pythafold':
+                pf_cfg = pf.resolve_settings(settings)
+                gen_rows = [r for r in candidates if r['role'] == GENERAL_ROLE][:1]
+                doc_rows = rows + gen_rows
+                adapter.install_fallbacks(model,state['scope'],readers,include_operator=True,visual_readers=vis_readers)
+                cached=captured_rows(root,state,model,block,doc_rows)
+                if block['family']=='merger':
+                    cached={k:{'h':v['h'],'kw':{}} for k,v in cached.items()}
+                values,_,_,pf_diag=pf.refine_block_smb(
+                    model,block,readers=sources,roles=roles,rows=doc_rows,cached=cached,
+                    base_cached=None,pf_cfg=pf_cfg,device=device,seed=state['config']['seed'],steps_override=1)
+                cases.append({'block':block,'metrics':{'pythafold':pf_diag},'finite_output':True})
+                del values,cached
                 continue
             if state['method']=='modulefit':
                 from . import modulefit as mf
@@ -764,7 +839,7 @@ def doctor(root,device):
                     cases.append(case_rec)
                     del values,cached,t_cache,t_targets
                     continue
-            native = state['method'] in cf.METHODS
+            native = state['method'] in NATIVE_FLOW_METHODS
             cached = {} if native else captured_rows(root,state,model,block,rows)
 
             def probe(reader, group, *, general=False):
@@ -808,7 +883,7 @@ def run_blocks(root,state,model,readers,device,limit=None):
     """Resume at atomic block boundaries. RAM activations are rebuilt, never trusted from old files."""
     rows=state['samples']; method=state['method']; settings=state['config']['settings']
     completed=0
-    if method == 'esm' or method in cf.METHODS:
+    if method == 'esm' or method in NATIVE_FLOW_METHODS:
         from .parallel import run_native_blocks
 
         class SerialLane:
@@ -823,6 +898,7 @@ def run_blocks(root,state,model,readers,device,limit=None):
         from . import modulefit as mf
         scope_policy=state['config'].get('parameter_scope_policy')
         mf_cfg=mf.resolve_settings(settings,scope_policy) if method=='modulefit' else None
+        pf_cfg=pf.resolve_settings(settings) if method=='pythafold' else None
         vis_readers = visual_fallback_readers(state, readers)
         adapter.install_fallbacks(model,state['scope'],readers,include_operator=True,visual_readers=vis_readers)
         first=0
@@ -833,9 +909,11 @@ def run_blocks(root,state,model,readers,device,limit=None):
         if method=='modulefit' and first>0:
             mf.configure_fast_prefix_attention(model,device,state['blocks'][:first],scope_policy)
         if any(checked_block(root,state,b) is not None for b in state['blocks'][first:]):
-            raise ValueError('noncontiguous RegMean++ block receipts')
+            raise ValueError('noncontiguous sequential block receipts')
         cached=None
         cached_row_ids=None
+        base_cached=None
+        base_cached_ids=None
         teacher_cached=None
         teacher_family=None
         token_meta=None
@@ -843,15 +921,19 @@ def run_blocks(root,state,model,readers,device,limit=None):
             block=state['blocks'][i]
             b_roles, b_readers = block_sources(state, block, readers)
             raw_b_rows = calibration_rows(rows,block,method)
-            block_rows = [r for r in raw_b_rows if r['role'] in set(b_roles)]
+            allowed_roles = set(b_roles) | ({GENERAL_ROLE} if method == 'pythafold' else set())
+            block_rows = [r for r in raw_b_rows if r['role'] in allowed_roles]
             block_row_ids = tuple(r['id'] for r in block_rows)
             if block.get('table'):
-                values,metrics=table_block(root,state,model,block,block_rows,readers,cached if cached_row_ids == block_row_ids else None)
+                table_rows = [r for r in block_rows if r['role'] != GENERAL_ROLE]
+                values,metrics=table_block(root,state,model,block,table_rows,readers,cached if cached_row_ids == tuple(r['id'] for r in table_rows) else None)
                 adapter.install_values(model,values)
                 store_block(root,state,block,values,metrics)
                 del values
                 cached=None
                 cached_row_ids=None
+                base_cached=None
+                base_cached_ids=None
                 teacher_cached=None
                 teacher_family=None
                 completed+=1
@@ -864,6 +946,8 @@ def run_blocks(root,state,model,readers,device,limit=None):
                 store_block(root,state,block,values,metrics); del values
                 cached=None
                 cached_row_ids=None
+                base_cached=None
+                base_cached_ids=None
                 teacher_cached=None
                 teacher_family=None
                 completed+=1; event('block_complete',block=block['name'],reused=False,single_donor=b_roles[0])
@@ -874,9 +958,35 @@ def run_blocks(root,state,model,readers,device,limit=None):
                 cached_row_ids=block_row_ids
                 teacher_cached=None
                 teacher_family=None
-            if block['family']=='merger': cached={k:{'h':v['h'],'kw':{}} for k,v in cached.items()}
+                if method == 'pythafold':
+                    gen_rows = [r for r in block_rows if r['role'] == GENERAL_ROLE]
+                    if gen_rows:
+                        adapter.install_source(model, readers[0])
+                        base_cached = captured_rows(root, state, model, block, gen_rows)
+                        base_cached_ids = tuple(r['id'] for r in gen_rows)
+                        adapter.install_fallbacks(model,state['scope'],readers,include_operator=True,visual_readers=vis_readers)
+                        for pb in state['blocks'][:i]:
+                            adapter.install_values(model,checked_block(root,state,pb)[0])
+                    else:
+                        base_cached = None
+                        base_cached_ids = None
+            if block['family']=='merger':
+                cached={k:{'h':v['h'],'kw':{}} for k,v in cached.items()}
+                if base_cached is not None:
+                    base_cached={k:{'h':v['h'],'kw':{}} for k,v in base_cached.items()}
             use_mf=(method=='modulefit' and mf.is_modulefit_block(block,scope_policy))
-            if use_mf:
+            if method=='pythafold':
+                values,next_cached,next_base_cached,pf_diag=pf.refine_block_smb(
+                    model,block,readers=b_readers,roles=b_roles,rows=block_rows,cached=cached,
+                    base_cached=base_cached,pf_cfg=pf_cfg,device=device,seed=state['config']['seed'])
+                adapter.install_values(model,values)
+                store_block(root,state,block,values,{'pythafold':pf_diag}); del values
+                cached=next_cached
+                base_cached=next_base_cached
+                completed+=1; event('block_complete',block=block['name'],reused=False)
+                if limit is not None and completed>=limit: return False
+                continue
+            elif use_mf:
                 if token_meta is None:
                     token_meta=mf.build_token_metadata(rows,lambda r:input_value(root,state,r),state['config']['base_path'],model.config)
                 if block['family']=='merger' and teacher_cached is not None and teacher_family=='vision':
@@ -936,7 +1046,15 @@ def merge(root,device,limit=None):
 
 def calibration_manifest(state, records):
     cfg, method = state['config'], state['method']
-    options = cf.resolve_settings(cfg['settings'], method) if method in cf.METHODS else {}
+    options = (
+        cf.resolve_settings(cfg['settings'], method)
+        if method in cf.METHODS
+        else (
+            invs.resolve_settings(cfg['settings'])
+            if method == 'invspec'
+            else (pf.resolve_settings(cfg['settings']) if method == 'pythafold' else {})
+        )
+    )
     roles = [e['role'] for e in cfg['experts']]
     visual = visual_roles(cfg, state['samples'], method) if method in VISUAL_POLICY_METHODS else roles
     has_visual = any(r['family'] in VISUAL and r['action'] != 'copy_base' for r in state['scope'])
@@ -956,6 +1074,7 @@ def calibration_manifest(state, records):
             'collected_prompts': 0, 'collected_tokens': 0, 'by_family': {},
         }
     operators = {}
+    pythafold_blocks = []
     for receipt in records:
         family = receipt['block']['family']
         participating = visual if family in VISUAL else roles
@@ -963,6 +1082,11 @@ def calibration_manifest(state, records):
         if set(metrics.keys()) == {'modulefit'}:
             for key in receipt['block']['linear_keys']:
                 operators[key] = {'roles': participating, 'rule': 'modulefit_4stage'}
+            continue
+        if set(metrics.keys()) == {'pythafold'}:
+            pythafold_blocks.append(metrics['pythafold'])
+            for key in receipt['block']['linear_keys']:
+                operators[key] = {'roles': participating, 'rule': 'pythafold_folded', 'pythafold': metrics['pythafold']}
             continue
         for key, metric in metrics.get('regmean_init', metrics).items():
             operators[key] = {'roles': participating, **metric}
@@ -979,7 +1103,7 @@ def calibration_manifest(state, records):
                     by_family = summary['by_family'].setdefault(family, {'prompts': 0, 'tokens': 0})
                     by_family[label] += count
     extra = {}
-    if options.get('gram_cache_dir') or method == 'calibflow':
+    if options.get('gram_cache_dir') or method in ('calibflow', 'invspec'):
         cache_counts = {name: sum(r.get(name, 0) for r in records)
                         for name in ('gram_cache_hits', 'gram_cache_misses')}
         if method == 'calibflow':
@@ -991,8 +1115,22 @@ def calibration_manifest(state, records):
             if summary['reweight_mode'] == 'smooth_tanh' and summary['total_saturated_count']:
                 raise ValueError('CalibFlow smooth IRLS saturated')
             extra['calibflow_summary'] = summary
+        elif method == 'invspec':
+            diagnostics = [m['invspec'] for m in operators.values() if 'invspec' in m]
+            summary = {k: options[k] for k in ('solver', 'init_mode', 'lambda_gen', 'rho_gen', 'tikhonov_tau', 'conorm', 'general_data', 'general_samples')}
+            summary.update(cache_counts, num_invspec_operators=len(diagnostics))
+            extra['invspec_summary'] = summary
         else:
             extra['calibration_summary'] = cache_counts
+    if method == 'pythafold':
+        extra['pythafold_summary'] = {
+            'gram_gb': 0.0,
+            'num_transported_blocks': len(pythafold_blocks),
+            'loss_mode': options['loss_mode'],
+            'rho_gen': options['rho_gen'],
+            'scalar_lr_mult': options['scalar_lr_mult'],
+            'max_fold_parity_err': max((d.get('fold_parity_err', 0.0) for d in pythafold_blocks), default=0.0),
+        }
     return {
         **extra,
         'parameter_scope': cfg.get('parameter_scope_name', cfg.get('parameter_scope_policy')),
@@ -1025,6 +1163,40 @@ def delta_summary(value, base):
             'base_norm': math.sqrt(base_squared), 'merged_norm': math.sqrt(merged_squared)}
 
 
+def _invspec_prefix_weights(state, records):
+    """Aggregate solved InvSpec expert weight vectors per block prefix for 0-FLOP CoNorm."""
+    roles = [e['role'] for e in state['config']['experts']]
+    role_idx = {r: i for i, r in enumerate(roles)}
+    by_prefix = defaultdict(list)
+    for receipt in records:
+        blk = receipt['block']
+        if blk.get('family') != 'language' or blk.get('table'):
+            continue
+        pref = blk['name']
+        for metric in receipt['metrics'].values():
+            info = metric.get('invspec') if isinstance(metric, dict) else None
+            if not info or not info.get('weights'):
+                continue
+            w = info['weights']
+            if len(w) == len(roles):
+                by_prefix[pref].append([float(x) for x in w])
+    def _avg(vecs):
+        n = len(vecs)
+        return [sum(v[i] for v in vecs) / n for i in range(len(roles))] if n else [1.0] * len(roles)
+    prefix_map = {pref: _avg(vecs) for pref, vecs in by_prefix.items()}
+    all_vecs = [v for vecs in by_prefix.values() for v in vecs]
+    return prefix_map, _avg(all_vecs) if all_vecs else [1.0] * len(roles)
+
+
+def _norm_prefix(key):
+    parts = key.split('.')
+    if len(parts) >= 4 and parts[2] == 'layers':
+        return '.'.join(parts[:4])
+    if len(parts) >= 3 and parts[1] == 'layers':
+        return '.'.join(parts[:3])
+    return 'global'
+
+
 def export(root,state,readers):
     records=[]; norms={}; membership={}
     for block in state['blocks']:
@@ -1038,11 +1210,14 @@ def export(root,state,readers):
         if row['action']=='operator': groups[row['scaling_group']].append(norms[row['key']])
     means={g:sum(v)/len(v) for g,v in groups.items()}
     evidence = calibration_manifest(state, records)
+    inv_opts = invs.resolve_settings(state['config']['settings']) if state['method'] == 'invspec' else None
+    inv_prefix_w, inv_global_w = _invspec_prefix_weights(state, records) if (inv_opts and inv_opts.get('conorm')) else ({}, [])
     actions = {}
     output=model_path(root); weight_map={}; checksums={}; active_id=None; active_values={}
     for i,row in enumerate(state['scope']):
         key=row['key']
-        if row['action']=='operator':
+        custom_rule = None
+        if row['action']=='operator' or (state['method'] == 'pythafold' and key in membership):
             block=membership[key]
             if active_id!=block['id']:
                 active_values=checked_block(root,state,block)[0]; active_id=block['id']
@@ -1051,13 +1226,31 @@ def export(root,state,readers):
                 mean=means[row['scaling_group']]
                 beta=(norms[key]/mean)**2 if mean>0 else 0.
                 value=readers[0].get(key).float()+state['config']['settings']['esm_scale']*beta*value
+            elif state['method']=='pythafold' and row['action'] != 'operator':
+                custom_rule = 'pythafold_folded'
             value=value.to(torch.bfloat16)
+        elif (
+            inv_opts and inv_opts.get('conorm')
+            and row['action'] != 'copy_base'
+            and row['family'] == 'language'
+            and len(row['shape']) == 1
+            and 'norm' in key.lower()
+        ):
+            _, sources = block_sources(state, row, readers)
+            wv = inv_prefix_w.get(_norm_prefix(key), inv_global_w)
+            value = invs.conorm_1d_value(
+                key, sources, wv,
+                lambda_gen=float(inv_opts.get('lambda_gen', 0.0)),
+                rho_gen=float(inv_opts.get('rho_gen', 0.35)),
+                scale_anchor_mode=str(inv_opts.get('scale_anchor_mode', 'proportional')),
+            )
+            custom_rule = 'invspec_conorm'
         else:
             _, sources = block_sources(state, row, readers)
             value=adapter.fallback_value(row,sources)
-        action = evidence['operator_statistics'].get(key, {}).get('rule', row['action'])
+        action = custom_rule or evidence['operator_statistics'].get(key, {}).get('rule', row['action'])
         actions[key] = {'action': action, 'dtype': row['dtype']}
-        if state['method'] in cf.METHODS and value.is_floating_point():
+        if state['method'] in MANIFEST_SIBLING_METHODS and value.is_floating_point():
             actions[key].update(delta_summary(value, readers[0].get(key)))
         name='tensor-'+row['id']+'.safetensors'
         checksums[name]=save(output/name,{key:value}); weight_map[key]=name
@@ -1083,7 +1276,7 @@ def export(root,state,readers):
         manifest['numerics_policy']=POLICY
         manifest['migration']=state.get('migration')
     write(output/'merge_manifest.json',manifest)
-    if state['method'] in cf.METHODS:
+    if state['method'] in MANIFEST_SIBLING_METHODS:
         write(output.parent/'merge_manifest.json',manifest)
     report=verify(root,require_success=False)
     write(root/'verify.json',report); write(root/'summary.json',report|{'actions':dict(Counter(r['action'] for r in state['scope']))})
@@ -1094,7 +1287,7 @@ def export(root,state,readers):
 def verify(root,require_success=True):
     root=clean(root); state=load_run(root,sources=False); output=model_path(root)
     manifest=read(output/'merge_manifest.json')
-    if state['method'] in cf.METHODS and sha(output.parent/'merge_manifest.json') != sha(output/'merge_manifest.json'):
+    if state['method'] in MANIFEST_SIBLING_METHODS and sha(output.parent/'merge_manifest.json') != sha(output/'merge_manifest.json'):
         raise ValueError('sibling merge manifest differs')
     if manifest['run_id']!=state['run_id'] or manifest['scope_sha256']!=state['scope_sha256'] or manifest['method']!=state['method']:
         raise ValueError('export identity mismatch')

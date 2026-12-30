@@ -10,7 +10,12 @@ def main():
     p=argparse.ArgumentParser(description='ESM / RegMean++: sample-dependent baselines, not E1/E2')
     p.add_argument('--version',action='version',version=__version__)
     sub=p.add_subparsers(dest='command',required=True)
-    q=sub.add_parser('prepare'); q.add_argument('--config',required=True); q.add_argument('--method',choices=METHODS,required=True, type=lambda name: 'calibflow' if name == 'cads-flow-v2' else name)
+    _aliases = {
+        'cads-flow-v2': 'calibflow',
+        'inv-spec': 'invspec', 'calibflow-v2': 'invspec', 'calibflow-inv': 'invspec',
+        'pytha-fold': 'pythafold', 'foldmerge': 'pythafold', 'fold-merge': 'pythafold', 'pd-fbt': 'pythafold',
+    }
+    q=sub.add_parser('prepare'); q.add_argument('--config',required=True); q.add_argument('--method',choices=METHODS,required=True, type=lambda name: _aliases.get(name, name))
     q.add_argument('--run',required=True); q.add_argument('--confirm-profile',action='store_true',required=True)
     for command in ('doctor','merge','smoke'):
         q=sub.add_parser(command); q.add_argument('--run',required=True)

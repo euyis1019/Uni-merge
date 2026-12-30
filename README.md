@@ -71,7 +71,7 @@
     <td width="50%" valign="top">
       <strong>🧰 Toolkit — Full-Stack Engine &amp; Auto-Merge Agent</strong>
       <ul>
-        <li><strong>17+ Solvers</strong> (13+ community + growing in-house) across Dense &amp; <strong>6 MoE families</strong></li>
+        <li><strong>19 Solvers</strong> (13 community + 6 in-house: CalibFlow, InvSpec, PythaFold, ModuleFit, CADS-Flow) across Dense &amp; <strong>6 MoE families</strong></li>
         <li>Zero-copy <strong>Full + 3D MoE LoRA</strong> hybrid loading with <strong>60×+ SparseDelta</strong> lossless streaming</li>
         <li><strong>Auto-Merge Agent</strong> (<code>SKILL.md</code>): license audit + answer-free calibration across <strong>9 domains</strong></li>
       </ul>
@@ -250,14 +250,14 @@
 <a id="methods"></a>
 ## 🧰 Merge Toolkit
 
-- **17 merging methods** — Run CalibFlow (dense & Sparse-MoE), CADS-Flow, ModuleFit, and 14 baselines across PMB, SMB, and EMPP from one CLI.
+- **19 merging methods** — Run InvSpec (RDR-8), PythaFold (0-GB Gram), CalibFlow (dense & Sparse-MoE), CADS-Flow, ModuleFit, and 14 baselines across PMB, SMB, and EMPP from one CLI.
 - **Dense & Sparse-MoE LLM/MLLM merging** — Supports dense models (`Qwen3.5`, `Gemma-4`, etc.) and **6 Qwen Sparse-MoE families** with text-only vision isolation (see [Sparse-MoE Architecture Support](#moe-support)).
 - **Zero-copy hybrid inputs** — Mix full BF16 weights, PEFT / 3D MoE LoRAs, and lossless streaming SparseDeltas without writing expanded intermediate checkpoints.
-- **Auto-Merge Agent** — Discover experts, audit licenses, prepare answer-free calibration data (16–256 samples per expert for CADS-Flow and CalibFlow), and plan the merge.
+- **Auto-Merge Agent** — Discover experts, audit licenses, prepare answer-free calibration data (16–256 samples per expert for CADS-Flow, CalibFlow, InvSpec, and 24 for zero-Gram PythaFold), and plan the merge.
 
-### Supported Merging Methods (17 Baselines)
+### Supported Merging Methods (19 Baselines)
 
-Calibration budgets are per expert and configurable via `--samples-per-expert` (no upper limit on the number of experts, `K ≥ 2`). A dash indicates a data-free method. The optional general calibration budget for CalibFlow is independent of the per-expert budget.
+Calibration budgets are per expert and configurable via `--samples-per-expert` (no upper limit on the number of experts, `K ≥ 2`). A dash indicates a data-free method. The optional general calibration budget for CalibFlow, InvSpec, and PythaFold is independent of the per-expert budget.
 
 | Backend | Method (`--baseline`) | Aliases | Samples / expert | Description |
 | :--- | :--- | :--- | ---: | :--- |
@@ -277,20 +277,21 @@ Calibration budgets are per expert and configurable via `--samples-per-expert` (
 | SMB | **`cads-flow`** | `cads`, `cads-step1` | 16–256 (default 256) | Conflict-aware dual-subspace spectral flow with one solve. [Paper](#research-benchmark) |
 | SMB | **`cads-flow-irls`** | `cads-irls` | 16–256 (default 256) | Two-pass spectral flow with functional-residual reweighting. |
 | SMB | **`calibflow`** | `cads-flow-v2` | 16–256 (default 256) | General-anchor regularization (λ_gen) and two-pass smooth-tanh IRLS with a frozen Base carrier. [Paper](#research-benchmark) |
+| SMB | **`invspec`** | `inv-spec`, `calibflow-v2`, `calibflow-inv` | 16–256 (default 256) | Quadruple-invariant single-Cholesky RDR-8 rational spectral flow + quadratic FP64 leverage projection + 0-FLOP `CoNorm` (23–35× faster than `eigh`, zero clone/noise drift). |
+| SMB | **`pythafold`** | `pytha-fold`, `foldmerge`, `fold-merge`, `pd-fbt` | 16–48 (default 24) | **0-GB Gram** pollution-proof subspace-constrained foldable Pythagorean block transport (`L_PD+` + auto `κ_PD`), natively unlocking joint MoE Top-K router + 3D expert co-adaptation with 0 inference overhead. |
 | EMPP | `expert-merging-plus` | `empp`, `em++`, `expert-merging++` | 10 | Two-stage teacher–student hidden-state and output alignment. |
 
-CalibFlow extends CADS-Flow-IRLS with a general-domain Gram regularizer whose target update is zero relative to the Base. A pilot spectral solve estimates specialist functional residuals. Robust, bounded smooth-tanh weights then determine a second solve. The frozen activation carrier makes it possible to reuse verified Gram statistics across runs with different solver settings. The default `lambda_gen` is 0, and a positive value requires an independent general-domain calibration source.
+CalibFlow extends CADS-Flow-IRLS with a general-domain Gram regularizer whose target update is zero relative to the Base. **InvSpec** upgrades the spectral flow with Marchenko–Pastur noise gating, quality-weighted clone deduplication, deadzone-log scale invariance, quadratic FP64 leverage projection, single-Cholesky RDR-8 solves (`23–35×` faster than `eigh`), and 0-FLOP anchored `CoNorm` 1D norms. **PythaFold** eliminates FP32 Gram caches completely (`0 GB` Gram), performing block-wise foldable nonlinear functional transport directly inside the clean expert subspace (unlocking MoE routers `mlp.gate` alongside 3D experts and 1D norms, then algebraically folding back to native BF16 weights).
 
-#### `CalibFlow` vs. `TR-CalibFlow` & Expert Selection Guide
+#### Frontier Solver Selection: `InvSpec`, `PythaFold`, `CalibFlow / TR-CalibFlow`, & `ModuleFit`
 
-**`TR-CalibFlow`** (Trust-Region CalibFlow) uses the exact same `--baseline calibflow` spectral flow core with a positive relative-norm Frobenius trust-region cap (`--calibflow-trust-cap τ > 0`) and zero-init Landweber flow (`--calibflow-init-mode zero`) — preserving every specialist's update direction while capping outlier update magnitudes to `τ · ||W_base||_F`:
-
-| Regime | Recommended Config | Key Flags | Rationale |
+| Regime | Recommended Solver | Key Flags | Rationale |
 | :--- | :--- | :--- | :--- |
+| **9B–12B+ Dense / Hybrid VLM** | **`InvSpec`** | `--baseline invspec --lambda-gen 1.0 --general-data ...` | #1 Pareto on 25-bench Qwen3.5-9B (`98.10%`) & Gemma-4-12B-IT (`98.93%`), `23–35×` faster than `eigh`, `0.0002%` drift under clones/noise. |
+| **256E+ Sparse-MoE / 0-GB Gram Budget** | **`PythaFold`** | `--baseline pythafold --parameter-scope qwen4-moe --general-data ... --general-samples 72` | **0 GB Gram** (saves `>360 GB`), unlocks Top-K MoE routers (`40/40` layers co-adapted, `+3.27 pp` over frozen-router `CalibFlow` on 35B MoE) & #1 on cross-regime 4B (`67.44%`). |
 | **0.8B–2B Dense (high `K`)** | **`ModuleFit`** | `--baseline modulefit` | Hierarchical linear → attention → FFN → block fitting prevents compact-model collapse (`K=16`). |
-| **0.8B–9B Dense (`K ≤ 10`)** | **`CalibFlow`** | `--baseline calibflow --lambda-gen 1.0` (`trust_cap=0.0`) | Uncapped spectral flow maximizes specialist absorption when expert update norms are balanced. |
-| **27B–31B Heterogeneous Dense** | **`TR-CalibFlow`** | `--calibflow-init-mode zero --calibflow-trust-cap 0.35 --lambda-gen 1.0` | Tames heterogeneous community update energies (up to `185×` spread) without hurting generalist stability. |
-| **35B–125B+ Sparse-MoE** | **`TR-CalibFlow-MoE`** | `--calibflow-init-mode zero --calibflow-trust-cap 0.025 --lambda-gen 1.0 --calibflow-moe-lambda-ratio 1.0` | Adds 3D unrouted-slice protection (`α_{k,e}=0`) + MoE-level safety anchoring to prevent routing drift & safety erasure. |
+| **27B–31B Heterogeneous Dense** | **`TR-CalibFlow`** | `--baseline calibflow --calibflow-init-mode zero --calibflow-trust-cap 0.35 --lambda-gen 1.0` | Tames heterogeneous community update energies (up to `185×` spread) without hurting generalist stability. |
+| **35B–125B+ Sparse-MoE (Gram-anchored)** | **`TR-CalibFlow-MoE`** | `--baseline calibflow --calibflow-init-mode zero --calibflow-trust-cap 0.025 --lambda-gen 1.0 --calibflow-moe-lambda-ratio 1.0` | Adds 3D unrouted-slice protection (`α_{k,e}=0`) + MoE-level safety anchoring with manual trust-region cap. |
 
 > **5-Step Expert Curation Checklist** (full 10 battle-tested rules in [`skills/unimerge-auto-merge/SKILL.md`](skills/unimerge-auto-merge/SKILL.md)): **(1) Lineage & license audit** (same base/vocab, Apache-2.0/MIT, reject quantized shells & uncensored/abliterated variants) → **(2) Scale-aware pool size** (`K=8–10` dense, `K=5–8` high-SNR for 100B+ MoE) → **(3) One orthogonal champion per domain** (verified positive delta over Base; prefer Full BF16 over `r=4` LoRA) → **(4) Pair counter-balancers** (pair long-CoT with concise/anti-slop, balance Chart/OCR with GUI/Grounding, always keep a **Safety expert + zero-target General/Safety Anchor** `λ_gen>0`) → **(5) 1:1 benchmark binding** (track both Strict Specialist Absorption and Common-7/8 General Retention).
 
@@ -317,15 +318,15 @@ Uni-merge/
 |-- backends/
 |   |-- pmb/                  # Parameter-space merging and WUDI
 |   |-- smb/                  # Sample-dependent merging and RegMean
-|   |   |-- smb/               # CADS-Flow, CalibFlow, ModuleFit, and others
+|   |   |-- smb/               # CADS-Flow, CalibFlow, InvSpec, PythaFold, ModuleFit, and others
 |   |   |-- regmean/           # Layer-partitioned RegMean
 |   |   `-- tests/
 |   `-- empp/                 # Expert Merging++ and tests
 |-- configs/
 |   |-- launcher.json         # Default seed and calibration budgets
-|   |-- with-vision/          # 17 full-modality scope presets
-|   |-- without-vision/       # 17 language-only scope presets
-|   |-- gemma4/               # 17 Gemma-4-12B-IT (gemma4_unified / gemma4) scope presets
+|   |-- with-vision/          # 19 full-modality scope presets
+|   |-- without-vision/       # 19 language-only scope presets
+|   |-- gemma4/               # 19 Gemma-4-12B-IT (gemma4_unified / gemma4) scope presets
 |   |-- qwen4-moe/            # Qwen4-35B-A3B Sparse-MoE presets & expert rosters
 |   |-- qwen4-exp/            # Qwen3.8-Flash-Next (125B+) Sparse-MoE presets
 |   |-- qwen35-moe/           # Qwen3.5-MoE scope presets
@@ -357,7 +358,7 @@ Uni-merge/
 
 **Parameter scope customization**
 
-The 34 preset files under `configs/with-vision/` and `configs/without-vision/` specify tensor treatment independently for each method. Copy a preset to customize it, then pass its absolute path or a directory of per-method JSON files to `--parameter-scope`.
+The 38 preset files under `configs/with-vision/` and `configs/without-vision/` specify tensor treatment independently for each method. Copy a preset to customize it, then pass its absolute path or a directory of per-method JSON files to `--parameter-scope`.
 
 For example, a language-only CalibFlow scope can be declared as follows.
 
@@ -424,9 +425,9 @@ MergeBench-VL releases **12 task-specific specialist checkpoints** fine-tuned fr
 
 - **Model-Specific Validation / Calibration Datasets** ([`validation_dataset/` ↗](https://huggingface.co/inclusionAI/MergeBench-VL/blob/main/validation_dataset/README.md)): grouped per backbone (`validation_dataset/{Qwen3.5-9B,Gemma-4-12B-IT}/`) across all 6 domains with **34,269 shared images** (`image.zip`, ~7.23 GB) — **`1k/`** (`1,024`/domain · 6,144 per family, base-wrong & expert-right), **`3k/`** (`3,000`/domain · 18,000 per family, random training-pool calibration samples), and **`expert_responses_256/`** (`256`/domain · 1,536 per family, greedy expert-generated responses).
 - [Import the calibration files](docs/CALIBRATION_DATA.md#import-mergebench-vl) to resolve relative image paths and remove reference answers (`python scripts/prepare_calib.py --import-mergebench ...`).
-- **Native Gemma-4-12B-IT Support (`gemma4_unified` & `gemma4`)**: Pass `--parameter-scope gemma4` (see [`configs/gemma4/`](configs/gemma4/)) to run all 17 baselines (PMB & SMB, including `calibflow`, `cads-flow`, and `modulefit`) directly on MergeBench-VL Gemma-4 experts — with automatic tied-`lm_head.weight` compatibility, hybrid sliding/full attention replay, and audio-branch protection.
+- **Native Gemma-4-12B-IT Support (`gemma4_unified` & `gemma4`)**: Pass `--parameter-scope gemma4` (see [`configs/gemma4/`](configs/gemma4/)) to run all 19 baselines (PMB & SMB, including `invspec`, `pythafold`, `calibflow`, `cads-flow`, and `modulefit`) directly on MergeBench-VL Gemma-4 experts — with automatic tied-`lm_head.weight` compatibility, hybrid sliding/full attention replay, and audio-branch protection.
 
-Download the experts and matching validation data from [HF Hub: inclusionAI/MergeBench-VL](https://huggingface.co/inclusionAI/MergeBench-VL) (Apache-2.0) and run them directly with [Uni-merge’s 17 baselines](#methods) for fair, reproducible comparisons.
+Download the experts and matching validation data from [HF Hub: inclusionAI/MergeBench-VL](https://huggingface.co/inclusionAI/MergeBench-VL) (Apache-2.0) and run them directly with [Uni-merge’s 19 baselines](#methods) for fair, reproducible comparisons.
 
 <a id="quick-start"></a>
 ## ⚡ Quick Start
@@ -533,7 +534,7 @@ Supply a shared Base checkpoint, at least two distinct expert checkpoint directo
 
 | Option | Purpose |
 | :--- | :--- |
-| `--baseline` | Required method name or alias from the 17-baseline table above. |
+| `--baseline` | Required method name or alias from the 19-baseline table above. |
 | `--base` | Required path to the shared Base checkpoint. |
 | `--expert NAME=PATH` | Required at least twice (`K ≥ 2`). Associates a unique role with an expert checkpoint. |
 | `--dataset NAME=PATH`, `--data` | Per-expert calibration JSONL for sample-dependent methods. |

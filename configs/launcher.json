@@ -8,7 +8,9 @@
     "modulefit": 256,
     "cads-flow": 256,
     "cads-flow-irls": 256,
-    "calibflow": 256
+    "calibflow": 256,
+    "invspec": 256,
+    "pythafold": 24
   },
   "pools": {},
   "method_pools": {}

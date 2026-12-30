@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read-only checks for all seventeen baselines and runtime dependencies."""
+"""Read-only checks for all nineteen baselines and runtime dependencies."""
 import argparse, importlib.metadata, importlib.util, json, os, subprocess, sys, tempfile
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
@@ -31,8 +31,10 @@ def main():
                     '--base','/models/base','--expert','A=/models/a','--expert','B=/models/b',
                     '--output',str(td/f'merge-plan-{scope_mode}-{method}/model'),'--gpus','0,1,2,3,4,5,6,7']
                 if method in b.SAMPLES:cmd+=['--data',f'A={da}','--data',f'B={db}']
-                if method == 'calibflow':
+                if method in ('calibflow', 'invspec'):
                     cmd += ['--general-data', str(da), '--lambda-gen', '0']
+                elif method == 'pythafold':
+                    cmd += ['--general-data', str(da), '--general-samples', '1']
                 result=subprocess.run(cmd,env=env,text=True,capture_output=True)
                 entries.append({'method':method,'scope':scope_mode,'backend':b.backend_for(method),
                                 'plan_ok':result.returncode==0,

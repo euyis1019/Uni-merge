@@ -125,7 +125,7 @@ def collect_parallel(pool, state, block, cached, readers, previous=False, *,
         event('parallel_collect', device=device, block=block['name'], role=role, operators=keys)
         settings = state['config']['settings']
         stat, out = engine.collect(model, small, cached, by_role[role], source[role], readers[0], method,
-                                   len(roles), keep_outputs=keep and method in ('esm', *cads_flow.METHODS),
+                                   len(roles), keep_outputs=keep and method in ('esm', *engine.NATIVE_FLOW_METHODS),
                                    gram_tail_tokens=settings.get('gram_tail_tokens'),
                                    settings=settings, anchor=anchor)
         return role, stat, out
@@ -150,7 +150,7 @@ def combine_parallel(pool,state,block,stats,readers):
     roles, readers = engine.block_sources(state, block, readers)
     gen_stats = None
     if len(stats) != len(roles):
-        if state['method'] != 'calibflow' or len(stats) != len(roles) + 1:
+        if state['method'] not in ('calibflow', 'invspec') or len(stats) != len(roles) + 1:
             raise ValueError('expert statistics count mismatch')
         stats, gen_stats = stats[:-1], stats[-1]
     def task(model,device,key):
@@ -216,12 +216,13 @@ def _consecutive(last, block):
 
 def run_blocks(root,state,pool,readers,limit=None):
     rows=state['samples']; completed=0
-    if state['method'] == 'esm' or state['method'] in cads_flow.METHODS:
+    if state['method'] == 'esm' or state['method'] in engine.NATIVE_FLOW_METHODS:
         return run_native_blocks(root,state,pool,readers,limit)
     else:
-        from . import modulefit as mf
+        from . import modulefit as mf, pythafold as pf
         scope_policy=state['config'].get('parameter_scope_policy')
         mf_cfg=mf.resolve_settings(state['config']['settings'],scope_policy) if state['method']=='modulefit' else None
+        pf_cfg=pf.resolve_settings(state['config']['settings']) if state['method']=='pythafold' else None
         vis_readers = engine.visual_fallback_readers(state, readers)
         pool.each(lambda model,device:adapter.install_fallbacks(model,state['scope'],readers,include_operator=True,visual_readers=vis_readers))
         first=0
@@ -232,9 +233,10 @@ def run_blocks(root,state,pool,readers,limit=None):
         if state['method']=='modulefit' and first>0:
             pool.each(lambda model,device:mf.configure_fast_prefix_attention(model,device,state['blocks'][:first],scope_policy))
         if any(engine.checked_block(root,state,b) is not None for b in state['blocks'][first:]):
-            raise ValueError('noncontiguous RegMean++ block receipts')
+            raise ValueError('noncontiguous sequential block receipts')
         cached=None
         cached_row_ids=None
+        base_cached=None
         teacher_cached=None
         teacher_family=None
         token_meta=None
@@ -242,16 +244,19 @@ def run_blocks(root,state,pool,readers,limit=None):
             block=state['blocks'][i]
             b_roles, b_readers = engine.block_sources(state, block, readers)
             raw_b_rows = engine.calibration_rows(rows,block,state['method'])
-            block_rows = [r for r in raw_b_rows if r['role'] in set(b_roles)]
+            allowed_roles = set(b_roles) | ({GENERAL_ROLE} if state['method'] == 'pythafold' else set())
+            block_rows = [r for r in raw_b_rows if r['role'] in allowed_roles]
             block_row_ids = tuple(r['id'] for r in block_rows)
             if block.get('table'):
-                tbl_cache = cached if cached_row_ids == block_row_ids else None
-                values,metrics=pool.map(lambda model,device,_:engine.table_block(root,state,model,block,block_rows,readers,tbl_cache),[None])[0]
+                table_rows = [r for r in block_rows if r['role'] != GENERAL_ROLE]
+                tbl_cache = cached if cached_row_ids == tuple(r['id'] for r in table_rows) else None
+                values,metrics=pool.map(lambda model,device,_:engine.table_block(root,state,model,block,table_rows,readers,tbl_cache),[None])[0]
                 pool.each(lambda model,device:adapter.install_values(model,values))
                 engine.store_block(root,state,block,values,metrics)
                 del values
                 cached=None
                 cached_row_ids=None
+                base_cached=None
                 teacher_cached=None
                 teacher_family=None
                 completed+=1
@@ -266,6 +271,7 @@ def run_blocks(root,state,pool,readers,limit=None):
                 engine.store_block(root,state,block,values,metrics); del values
                 cached=None
                 cached_row_ids=None
+                base_cached=None
                 teacher_cached=None
                 teacher_family=None
                 completed+=1; event('block_complete',block=block['name'],reused=False,parallel=True,single_donor=b_roles[0])
@@ -276,9 +282,38 @@ def run_blocks(root,state,pool,readers,limit=None):
                 cached_row_ids=block_row_ids
                 teacher_cached=None
                 teacher_family=None
-            if block['family']=='merger': cached={k:{'h':v['h'],'kw':{}} for k,v in cached.items()}
+                if state['method'] == 'pythafold':
+                    gen_rows = [r for r in block_rows if r['role'] == GENERAL_ROLE]
+                    if gen_rows:
+                        pool.each(lambda model, device: adapter.install_source(model, readers[0]))
+                        base_cached = capture_rows(pool, root, state, block, gen_rows)
+                        def _restore_pf(model, device, done=state['blocks'][:i]):
+                            adapter.install_fallbacks(model,state['scope'],readers,include_operator=True,visual_readers=vis_readers)
+                            for pb in done:
+                                adapter.install_values(model,engine.checked_block(root,state,pb)[0])
+                        pool.each(_restore_pf)
+                    else:
+                        base_cached = None
+            if block['family']=='merger':
+                cached={k:{'h':v['h'],'kw':{}} for k,v in cached.items()}
+                if base_cached is not None:
+                    base_cached={k:{'h':v['h'],'kw':{}} for k,v in base_cached.items()}
             use_mf=(state['method']=='modulefit' and mf.is_modulefit_block(block,scope_policy))
-            if use_mf:
+            if state['method']=='pythafold':
+                def _run_pf(model, device, _):
+                    return pf.refine_block_smb(
+                        model, block, readers=b_readers, roles=b_roles, rows=block_rows, cached=cached,
+                        base_cached=base_cached, pf_cfg=pf_cfg, device=device, seed=state['config']['seed'],
+                    )
+                values, next_cached, next_base_cached, pf_diag = pool.map(_run_pf, [None])[0]
+                pool.each(lambda model, device, vals=values: adapter.install_values(model, vals))
+                engine.store_block(root,state,block,values,{'pythafold':pf_diag}); del values
+                cached = next_cached
+                base_cached = next_base_cached
+                completed+=1; event('block_complete',block=block['name'],reused=False,parallel=True)
+                if limit is not None and completed>=limit: return False
+                continue
+            elif use_mf:
                 if token_meta is None:
                     token_meta=mf.build_token_metadata(rows,lambda r:engine.input_value(root,state,r),state['config']['base_path'],pool.models[0].config)
                 if block['family']=='merger' and teacher_cached is not None and teacher_family=='vision':
