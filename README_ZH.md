@@ -26,7 +26,8 @@
   <a href="https://huggingface.co/inclusionAI/MergeBench-VL"><img src="https://img.shields.io/badge/Benchmark-MergeBench--VL-0f766e?style=flat-square&logo=huggingface&logoColor=white" alt="融合基准 · MergeBench-VL"></a>
   <a href="https://huggingface.co/collections/inclusionAI/uni-merge"><img src="https://img.shields.io/badge/HuggingFace-9%20Models%20(%2BGGUF)-fbbf24?style=flat-square&logo=huggingface&logoColor=111827" alt="HuggingFace 模型合集"></a>
   <a href="#agent-auto-merge"><img src="https://img.shields.io/badge/Agent-Auto--Merge%20Skill-0ea5e9?style=flat-square" alt="Agent 一键融合技能"></a>
-  <a href="mailto:yanhong.sjtu@gmail.com"><img src="https://img.shields.io/badge/Contact-yanhong.sjtu%40gmail.com-0d9488?style=flat-square&logo=gmail&logoColor=white" alt="联系作者 · Yan Hong"></a>
+  <a href="mailto:yelan.lj@antgroup.com"><img src="https://img.shields.io/badge/Contact%20Jun%20Lan-yelan.lj%40antgroup.com-0d9488?style=flat-square&logo=gmail&logoColor=white" alt="联系作者 · Jun Lan"></a>
+  <a href="mailto:yanhong.sjtu@gmail.com"><img src="https://img.shields.io/badge/Contact%20Yan%20Hong-yanhong.sjtu%40gmail.com-0d9488?style=flat-square&logo=gmail&logoColor=white" alt="联系作者 · Yan Hong"></a>
 </p>
 
 <p>
@@ -665,7 +666,7 @@ Uni-merge 建立在模型融合领域的前沿研究及开源 PyTorch、Hugging 
 <a id="contact"></a>
 ## 📬 联系作者
 
-如有使用问题、学术合作或新模型/基准接入需求，欢迎提交 [GitHub Issue](https://github.com/inclusionAI/Uni-merge/issues) 或联系作者 **Yan Hong**：[yanhong.sjtu@gmail.com](mailto:yanhong.sjtu@gmail.com)。
+如有使用问题、学术合作或新模型/基准接入需求，欢迎提交 [GitHub Issue](https://github.com/inclusionAI/Uni-merge/issues) 或联系作者 **Jun Lan**（[yelan.lj@antgroup.com](mailto:yelan.lj@antgroup.com)）、**Yan Hong**（[yanhong.sjtu@gmail.com](mailto:yanhong.sjtu@gmail.com)）。
 
 ## 📄 开源协议
 
