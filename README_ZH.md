@@ -44,13 +44,49 @@
 <a id="news"></a>
 ## 🔥 发布动态
 
-> 持续跟踪最新**开源融合模型**、**自研融合算法**、**融合基准**与**工具箱更新**——与[项目主页](https://www.inclusion-ai.org/Uni-merge/#releases)同步。
+> **发版节奏（`2026-12`）**：`Qwen3.5 Dense` → `MergeBench-VL` → `Qwen4-35B-A3B MoE` → `全尺寸 GGUF` → **`Gemma-4 & 125B MoE LIVE`** · 与[项目主页](https://www.inclusion-ai.org/Uni-merge/#releases)同步
 
-### `2026-12`
-- **📦 Models（融合模型）** — 发布 **[Uni-Merge-Qwen4-35B-A3B-General-10in1](#qwen4-moe-10in1)**（首个 **256 专家稀疏 MoE 全参 + LoRA 混合融合**十合一 VLM，100% Apache-2.0：`All-19` `75.13→77.64` **+2.51**、`SecEval` **+17.40**、`C-Eval` **+16.27**、`CTI-MCQ` **+11.40**、`IFEval` **+5.36**、`MATH-500` **+3.40**、`HumanEval+` **+3.05**、`LiveCodeBench` **+2.86**、`BFCL-MT` **+2.63**、`BFCL-v3` **+2.02**、`TVGBench-Halo` **+1.59**），并在**全部 9 个已发布模型**（**Qwen4-35B-A3B** 与 **Qwen3.5-0.8B/2B/4B/9B**）同仓 `gguf/` 子目录内置官方 **`imatrix` + 敏感层保护 GGUF**（`Q8_0` + `Q4_K_M` + 无损 `mmproj-F16`）；同期发布 **[Domain-Mix 16-in-1](#domain-mix-16in1)**（`0.8B/2B/4B/9B`，9B `MATH-500` `51.2→81.0` **+29.8**、`GSM8K` `69.8→95.4` **+25.6**、`EmbSpatial` `70.4→81.6` **+11.2**；**0.8B** `MMLU` `3.9→52.8` **+49.0**）与 **[General-10in1](#general-10in1)**（`0.8B/2B/4B/9B`，9B `MATH-500` `51.2→87.4` **+36.2**、`LiveCodeBench` `26.9→48.6` **+21.7**；2B `GSM8K` `20.7→79.8` **+59.1**）。([🤗 HF 合集](https://huggingface.co/collections/inclusionAI/uni-merge))
-- **🔬 Methods（自研算法）** — 开源自研旗舰 **[CalibFlow](#methods)**（通用锚点 `λ_gen` + 两轮平滑 IRLS，现已原生适配 **Sparse-MoE 架构**：支持 Base-Anchored Zero-Init、相对范数信任域、3D 融合专家切片校准与 Router/PLE/视觉层保护，详见 [MoE 架构适配](#moe-support)）、轻量单轮 **[CADS-Flow](#methods)**（仅需专家校准数据的双子空间谱流）与 **[ModuleFit](#methods)**（分层模块激活拟合，赋能 Domain-Mix 2B 与 0.8B）。（[CalibFlow · arXiv:2612.38977](https://arxiv.org/abs/2612.38977) · [PDF](https://arxiv.org/pdf/2612.38977) | [ModuleFit · arXiv:2612.44671](https://arxiv.org/abs/2612.44671) · [PDF](https://arxiv.org/pdf/2612.44671)）
-- **🧰 Toolkit & Agent（工具箱）** — 升级 **Uni-merge 工具箱**（**17 种基线**，新增 **6 大 Qwen 稀疏 MoE 家族**适配、零拷贝全参 + LoRA 混合融合与无损 SparseDelta 流式加载，详见 [MoE 架构适配](#moe-support)）与 **[Auto-Merge Agent](#agent-auto-merge)**（[`SKILL.md`](skills/unimerge-auto-merge/SKILL.md) + 9 大领域无答案校准集自动构建）。
-- **🧪 融合基准** — 开源 **[MergeBench-VL](https://huggingface.co/inclusionAI/MergeBench-VL)**（Apache-2.0）：面向多模态模型融合研究的标准化 **12 专家双家族基准**（**`Qwen3.5-9B`** 与 **`Gemma-4-12B-IT`** 均已上线 · 覆盖 `Grounding / Chart / VQA / OCR / GUI / Embodied` 6 大领域），配套**双家族各专家专属验证/校准数据集**（`validation_dataset/{Qwen3.5-9B,Gemma-4-12B-IT}/`：含 `1k/` 基座错专家对、`3k/` 随机校准池、`expert_responses_256/` 与 34,269 张共享图像）及 **25 项可复现评测基线**（18 领域 + 7 通用）。
+<table width="100%">
+  <tr>
+    <td width="50%" valign="top">
+      <strong>📦 融合模型 — 9 款开源模型（全系含官方 GGUF）</strong>
+      <ul>
+        <li><strong>Qwen4-35B-A3B MoE 十合一</strong>（3 全参 + 7 LoRA）：All-19 <code>+2.51</code> · SecEval <code>+17.4</code> · C-Eval <code>+16.3</code></li>
+        <li><strong>Domain-Mix 十六合一</strong>（0.8B–9B）：9B MATH-500 <code>+29.8</code> · EmbSpatial <code>+11.2</code></li>
+        <li><strong>General-10in1</strong>（0.8B–9B）：9B MATH-500 <code>+36.2</code> · LiveCode <code>+21.7</code> · 全系内置 <code>imatrix GGUF</code></li>
+      </ul>
+      <sub><a href="#models">查看模型 ↓</a> · <a href="#qwen4-moe-10in1">Qwen4 MoE ↓</a> · <a href="https://huggingface.co/collections/inclusionAI/uni-merge">HF 模型合集 ↗</a></sub>
+    </td>
+    <td width="50%" valign="top">
+      <strong>🔬 自研算法 — 前沿免训练融合算法族</strong>
+      <ul>
+        <li><strong>CalibFlow</strong>：通用锚点（<code>λ_gen</code>）+ 两轮平滑 IRLS，原生拓展 <strong>TR-CalibFlow-MoE</strong> 3D 稀疏切片融合</li>
+        <li><strong>CADS-Flow</strong>：仅需专家校准数据即可完成单轮轻量双子空间谱流</li>
+        <li><strong>ModuleFit</strong>：FP64 四级分层激活拟合，攻克 <strong>2B &amp; 0.8B</strong> 高冲突小模型融合</li>
+      </ul>
+      <sub><a href="https://arxiv.org/abs/2612.38977">CalibFlow 论文 ↗</a> · <a href="https://arxiv.org/abs/2612.44671">ModuleFit 论文 ↗</a> · <a href="#methods">工具箱 ↓</a></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>🧰 工具箱 — 全栈引擎 &amp; Auto-Merge Agent</strong>
+      <ul>
+        <li><strong>17+ 融合算法</strong>（13+ 社区经典 + 持续递增自研），全栈支持 Dense 与 <strong>6 大 MoE 家族</strong></li>
+        <li>全参 + 3D MoE LoRA 零拷贝混合加载，搭配 <strong>60×+ SparseDelta</strong> 无损流式加载</li>
+        <li><strong>Auto-Merge Agent</strong>（<code>SKILL.md</code>）：自动审协议并构建 <strong>9 大领域</strong>无答案校准集</li>
+      </ul>
+      <sub><a href="#moe-support">MoE 适配 ↓</a> · <a href="#quick-start">快速开始 ↓</a> · <a href="skills/unimerge-auto-merge/SKILL.md">Agent 技能 ↗</a></sub>
+    </td>
+    <td width="50%" valign="top">
+      <strong>🧪 融合基准 — MergeBench-VL（12 专家 + 验证集）</strong>
+      <ul>
+        <li>横跨 <strong>6 大多模态领域</strong>：Qwen3.5-9B <code>69.22 → 81.48</code>（<code>+12.26</code>），Gemma-4-12B-IT <code>55.10 → 68.81</code>（<code>+13.71</code>）</li>
+        <li>每位专家配套 <code>1k / 3k / 256</code> 校准验证集，共享 <strong>34,269 张图像</strong>与 <strong>25 项可复现基线</strong></li>
+      </ul>
+      <sub><a href="#research-benchmark">论文与基准 ↓</a> · <a href="https://huggingface.co/inclusionAI/MergeBench-VL">HF 仓库 ↗</a> · <a href="https://huggingface.co/inclusionAI/MergeBench-VL/blob/main/validation_dataset/README.md">验证数据 ↗</a></sub>
+    </td>
+  </tr>
+</table>
 
 <a id="models"></a>
 ## 📦 已发布模型

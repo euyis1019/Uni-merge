@@ -44,13 +44,49 @@
 <a id="news"></a>
 ## 🔥 News & Releases
 
-> Follow the latest **open-weight models**, **in-house merging algorithms**, **merging benchmarks**, and **toolkit releases** — synced with our [Project Page](https://www.inclusion-ai.org/Uni-merge/#releases).
+> **Release Cadence (`2026-12`)**: `Qwen3.5 Dense` → `MergeBench-VL` → `Qwen4-35B-A3B MoE` → `All-Scale GGUF` → **`Gemma-4 & 125B MoE LIVE`** · Synced with our [Project Page](https://www.inclusion-ai.org/Uni-merge/#releases)
 
-### `2026-12`
-- **📦 Models** — Released **[Uni-Merge-Qwen4-35B-A3B-General-10in1](#qwen4-moe-10in1)** (our first **256-expert Sparse-MoE Full + LoRA Hybrid** 10-in-1 VLM, 100% Apache-2.0: `All-19` `75.13→77.64` **+2.51**, `SecEval` **+17.40**, `C-Eval` **+16.27**, `CTI-MCQ` **+11.40**, `IFEval` **+5.36**, `MATH-500` **+3.40**, `HumanEval+` **+3.05**, `LiveCodeBench` **+2.86**, `BFCL-MT` **+2.63**, `BFCL-v3` **+2.02**, `TVGBench-Halo` **+1.59**) with **in-repo official `imatrix` GGUFs** (`gguf/`: `Q8_0` + `Q4_K_M` + unquantized `mmproj-F16`) bundled across **all 9 released models** (**Qwen4-35B-A3B** & **Qwen3.5-0.8B/2B/4B/9B**); alongside **[Domain-Mix 16-in-1](#domain-mix-16in1)** (`0.8B/2B/4B/9B`, e.g., 9B `MATH-500` `51.2→81.0` **+29.8**, `GSM8K` `69.8→95.4` **+25.6**, `EmbSpatial` `70.4→81.6` **+11.2**; **0.8B** `MMLU` `3.9→52.8` **+49.0**) & **[General-10in1](#general-10in1)** (`0.8B/2B/4B/9B`, e.g., 9B `MATH-500` `51.2→87.4` **+36.2**, `LiveCodeBench` `26.9→48.6` **+21.7**; 2B `GSM8K` `20.7→79.8` **+59.1**). ([🤗 HF Collection](https://huggingface.co/collections/inclusionAI/uni-merge))
-- **🔬 Methods** — Open-sourced in-house **[CalibFlow](#methods)** (general anchor `λ_gen` + smooth 2-pass IRLS, now adapted for **Sparse-MoE** with Base-Anchored Zero-Init, relative-norm trust region, 3D expert-slice calibration, and router/PLE/vision protection — see [MoE Support](#moe-support)), **[CADS-Flow](#methods)** (lightweight specialist-only dual-subspace spectral flow), and **[ModuleFit](#methods)** (hierarchical module activation fitting, powering Domain-Mix 2B & 0.8B). ([CalibFlow · arXiv:2612.38977](https://arxiv.org/abs/2612.38977) · [PDF](https://arxiv.org/pdf/2612.38977) | [ModuleFit · arXiv:2612.44671](https://arxiv.org/abs/2612.44671) · [PDF](https://arxiv.org/pdf/2612.44671))
-- **🧰 Toolkit & Agent** — Upgraded **Uni-merge Toolkit** (**17 baselines**, now supporting **6 Qwen Sparse-MoE families**, zero-copy Full + LoRA hybrid merging, and lossless SparseDelta streaming — see [MoE Support](#moe-support)) & **[Auto-Merge Agent](#agent-auto-merge)** ([`SKILL.md`](skills/unimerge-auto-merge/SKILL.md) + 9-domain answer-free calibration builder).
-- **🧪 Benchmark** — Released **[MergeBench-VL](https://huggingface.co/inclusionAI/MergeBench-VL)** (Apache-2.0): a standardized **12-expert** suite across two backbones (**`Qwen3.5-9B`** & **`Gemma-4-12B-IT`**, both available now · 6 domains: `Grounding / Chart / VQA / OCR / GUI / Embodied`), complete with **model-specific calibration/validation datasets** (`validation_dataset/{Qwen3.5-9B,Gemma-4-12B-IT}/`: `1k/` base-wrong expert-right, `3k/` random pool, `expert_responses_256/`, 34,269 shared images) and **25 reproducible eval baselines** (18 domain + 7 general).
+<table width="100%">
+  <tr>
+    <td width="50%" valign="top">
+      <strong>📦 Models — 9 Open-Weight Models (+ Official GGUF)</strong>
+      <ul>
+        <li><strong>Qwen4-35B-A3B MoE 10-in-1</strong> (3 Full + 7 LoRA): All-19 <code>+2.51</code> · SecEval <code>+17.4</code> · C-Eval <code>+16.3</code></li>
+        <li><strong>Domain-Mix 16-in-1</strong> (0.8B–9B): 9B MATH-500 <code>+29.8</code> · EmbSpatial <code>+11.2</code></li>
+        <li><strong>General-10in1</strong> (0.8B–9B): 9B MATH-500 <code>+36.2</code> · LiveCode <code>+21.7</code> · All-scale in-repo <code>imatrix GGUF</code></li>
+      </ul>
+      <sub><a href="#models">Explore Models ↓</a> · <a href="#qwen4-moe-10in1">Qwen4 MoE ↓</a> · <a href="https://huggingface.co/collections/inclusionAI/uni-merge">HF Collection ↗</a></sub>
+    </td>
+    <td width="50%" valign="top">
+      <strong>🔬 Methods — Frontier Training-Free Merging Suite</strong>
+      <ul>
+        <li><strong>CalibFlow</strong>: General anchor (<code>λ_gen</code>) + 2-pass smooth IRLS, extended with <strong>TR-CalibFlow-MoE</strong> 3D sparse slicing</li>
+        <li><strong>CADS-Flow</strong>: Lightweight single-pass dual-subspace spectral flow with specialist data alone</li>
+        <li><strong>ModuleFit</strong>: 4-stage FP64 hierarchical activation fitting for high-conflict <strong>2B &amp; 0.8B</strong> merges</li>
+      </ul>
+      <sub><a href="https://arxiv.org/abs/2612.38977">CalibFlow Paper ↗</a> · <a href="https://arxiv.org/abs/2612.44671">ModuleFit Paper ↗</a> · <a href="#methods">Toolkit ↓</a></sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <strong>🧰 Toolkit — Full-Stack Engine &amp; Auto-Merge Agent</strong>
+      <ul>
+        <li><strong>17+ Solvers</strong> (13+ community + growing in-house) across Dense &amp; <strong>6 MoE families</strong></li>
+        <li>Zero-copy <strong>Full + 3D MoE LoRA</strong> hybrid loading with <strong>60×+ SparseDelta</strong> lossless streaming</li>
+        <li><strong>Auto-Merge Agent</strong> (<code>SKILL.md</code>): license audit + answer-free calibration across <strong>9 domains</strong></li>
+      </ul>
+      <sub><a href="#moe-support">MoE Support ↓</a> · <a href="#quick-start">Quick Start ↓</a> · <a href="skills/unimerge-auto-merge/SKILL.md">Agent Skill ↗</a></sub>
+    </td>
+    <td width="50%" valign="top">
+      <strong>🧪 Benchmark — MergeBench-VL (12 Experts + Val Data)</strong>
+      <ul>
+        <li>Across <strong>6 MLLM domains</strong>: Qwen3.5-9B <code>69.22 → 81.48</code> (<code>+12.26</code>), Gemma-4-12B-IT <code>55.10 → 68.81</code> (<code>+13.71</code>)</li>
+        <li>Paired <code>1k / 3k / 256</code> calibration &amp; validation sets across <strong>34,269 shared images</strong> and <strong>25 reproducible evals</strong></li>
+      </ul>
+      <sub><a href="#research-benchmark">Papers &amp; Benchmark ↓</a> · <a href="https://huggingface.co/inclusionAI/MergeBench-VL">HF Hub ↗</a> · <a href="https://huggingface.co/inclusionAI/MergeBench-VL/blob/main/validation_dataset/README.md">Validation Data ↗</a></sub>
+    </td>
+  </tr>
+</table>
 
 <a id="models"></a>
 ## 📦 Released Checkpoints
